@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users, User, UserCog, Timer, ArrowRight, Car, GanttChartSquare, Wrench } from "lucide-react";
+import { Users, User, UserCog, Timer, ArrowRight, Car, GanttChartSquare, Wrench, Shield, Briefcase } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,13 +19,25 @@ const roles = [
     name: "Competitor",
     description: "Manage your profile, track results, and view your history.",
     icon: User,
-    href: "/competitors/kalle-rovanpera", // Example link
+    href: "/competitors/kalle-rovanpera",
   },
   {
-    name: "Operations",
-    description: "Manage timing, penalties, and event logistics.",
-    icon: Wrench,
-    href: "/dashboard/ops",
+    name: "Organizer",
+    description: "Set up events, manage entries, and oversee the rally.",
+    icon: Briefcase,
+    href: "/dashboard/ops?mode=organizer",
+  },
+  {
+    name: "Timekeeper",
+    description: "Capture start, intermediate, and finish times reliably.",
+    icon: Timer,
+    href: "/dashboard/ops?mode=timekeeper",
+  },
+  {
+    name: "Steward",
+    description: "Resolve conflicts, apply penalties, and ensure fairness.",
+    icon: Shield,
+    href: "/dashboard/ops?mode=steward",
   },
 ] as const;
 

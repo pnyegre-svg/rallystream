@@ -8,17 +8,38 @@ import { TimekeeperConsole } from './ops-timekeeper-console';
 import { StewardConsole } from './ops-steward-console';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
+const getInitialTab = (mode: string | null) => {
+  switch (mode) {
+    case 'timekeeper':
+      return 'timekeeping';
+    case 'steward':
+      return 'penalties';
+    case 'organizer':
+      return 'conflicts';
+    default:
+      return 'timekeeping';
+  }
+}
+
 export function OpsConsole() {
   const searchParams = useSearchParams();
   const [eventId, setEventId] = useState('rally-finland-2024');
   const [stageId, setStageId] = useState('SS1');
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'timekeeping');
+  const [activeTab, setActiveTab] = useState(getInitialTab(searchParams.get('mode')));
 
-  // Update URL when tab changes
+  // Update URL when tab changes, preserving the mode
   useEffect(() => {
-    const newurl = window.location.protocol + "//" + window.location.host + window.location.pathname + `?tab=${activeTab}`;
-    window.history.pushState({path:newurl},'',newurl);
-  }, [activeTab]);
+    const mode = searchParams.get('mode');
+    const params = new URLSearchParams();
+    if (mode) params.set('mode', mode);
+    params.set('tab', activeTab);
+    window.history.pushState(null, '', `${window.location.pathname}?${params.toString()}`);
+  }, [activeTab, searchParams]);
+
+  // Update tab if mode changes
+  useEffect(() => {
+    setActiveTab(getInitialTab(searchParams.get('mode')));
+  }, [searchParams]);
 
   return (
     <div className="grid flex-1 items-start gap-4">
