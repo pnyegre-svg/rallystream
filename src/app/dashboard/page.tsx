@@ -1,0 +1,283 @@
+import type { Metadata } from 'next';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import {
+  Video,
+  ListOrdered,
+  Calendar,
+  Newspaper,
+  User,
+  Flag,
+  Wrench,
+  Users,
+} from 'lucide-react';
+import Image from 'next/image';
+
+export const metadata: Metadata = {
+  title: 'Live Dashboard | RallyStream',
+  description: 'Live results, streaming, and event information.',
+};
+
+const leaderboardData = [
+  { pos: 1, name: 'K. Rovanperä', car: 'Toyota GR Yaris Rally1', time: '1:12:45.3' },
+  { pos: 2, name: 'S. Ogier', car: 'Toyota GR Yaris Rally1', time: '+0:12.1' },
+  { pos: 3, name: 'T. Neuville', car: 'Hyundai i20 N Rally1', time: '+0:25.7' },
+  { pos: 4, name: 'O. Tänak', car: 'Hyundai i20 N Rally1', time: '+0:45.2' },
+  { pos: 5, name: 'E. Evans', car: 'Toyota GR Yaris Rally1', time: '+1:02.0' },
+];
+
+const scheduleData = [
+  { stage: 'SS1', name: 'Mountain Pass', time: '10:00', status: 'Completed' },
+  { stage: 'SS2', name: 'Forest Sprint', time: '11:30', status: 'Live' },
+  { stage: 'SS3', name: 'Lakeside', time: '14:00', status: 'Upcoming' },
+  { stage: 'SS4', name: 'Night Stage', time: '19:00', status: 'Upcoming' },
+];
+
+const roleInfo = {
+  fan: {
+    title: 'Fan Dashboard',
+    description: 'Welcome! Follow the live action.',
+  },
+  competitor: {
+    title: 'Competitor Dashboard',
+    description: 'Good luck! Here is your live data.',
+  },
+  organizer: {
+    title: 'Organizer Dashboard',
+    description: 'Manage your event in real-time.',
+  },
+  timekeeper: {
+    title: 'Timekeeper Dashboard',
+    description: 'Log times with precision.',
+  },
+  default: {
+    title: 'Live Dashboard',
+    description: 'Follow the rally in real-time.',
+  },
+};
+
+export default function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: { role?: string };
+}) {
+  const role = searchParams?.role || 'default';
+  const { title, description } =
+    roleInfo[role as keyof typeof roleInfo] || roleInfo.default;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        <p className="text-muted-foreground">{description}</p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Video className="h-5 w-5 text-primary" />
+              <CardTitle>Live Stream</CardTitle>
+            </div>
+            <Badge variant="destructive" className="animate-pulse">
+              LIVE
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            <div className="aspect-video w-full overflow-hidden rounded-lg bg-muted">
+              <Image
+                src="https://placehold.co/800x450.png"
+                alt="Live stream placeholder"
+                width={800}
+                height={450}
+                className="h-full w-full object-cover"
+                data-ai-hint="rally car race"
+              />
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="col-span-1 md:col-span-2 lg:col-span-2">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <ListOrdered className="h-5 w-5 text-primary" />
+              <CardTitle>Overall Leaderboard</CardTitle>
+            </div>
+            <CardDescription>
+              Live standings after the latest stage.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[50px]">Pos</TableHead>
+                  <TableHead>Driver</TableHead>
+                  <TableHead>Car</TableHead>
+                  <TableHead className="text-right">Time</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {leaderboardData.map((driver) => (
+                  <TableRow key={driver.pos}>
+                    <TableCell className="font-medium">{driver.pos}</TableCell>
+                    <TableCell>{driver.name}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {driver.car}
+                    </TableCell>
+                    <TableCell className="text-right">{driver.time}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-primary" />
+              <CardTitle>Event Schedule</CardTitle>
+            </div>
+            <CardDescription>What's happening and when.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {scheduleData.map((item) => (
+              <div
+                key={item.stage}
+                className="mb-4 grid grid-cols-[25px_1fr] items-start pb-4 last:mb-0 last:pb-0"
+              >
+                <span className="flex h-2 w-2 translate-y-1 rounded-full bg-primary" />
+                <div className="grid gap-1">
+                  <p className="font-semibold">
+                    {item.stage}: {item.name}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-muted-foreground">
+                      Start Time: {item.time}
+                    </p>
+                    <Badge
+                      variant={
+                        item.status === 'Live'
+                          ? 'destructive'
+                          : item.status === 'Completed'
+                          ? 'secondary'
+                          : 'default'
+                      }
+                    >
+                      {item.status}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {role === 'competitor' && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Flag className="h-5 w-5 text-primary" />
+                <CardTitle>My Performance</CardTitle>
+              </div>
+              <CardDescription>Your latest stage results.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p>Stage SS2 Time: 12:01.5 (P2)</p>
+              <p>Overall Position: 2nd</p>
+            </CardContent>
+          </Card>
+        )}
+
+        {role === 'organizer' && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                <CardTitle>Registrations</CardTitle>
+              </div>
+              <CardDescription>Live entry statistics.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p>Total Entries: 85</p>
+              <p>Checked In: 82</p>
+              <p>On Stage: 75</p>
+            </CardContent>
+          </Card>
+        )}
+
+        {role === 'timekeeper' && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Wrench className="h-5 w-5 text-primary" />
+                <CardTitle>Timing Control</CardTitle>
+              </div>
+              <CardDescription>Current stage assignment.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p>Current Stage: SS3 - Lakeside</p>
+              <p>Status: Awaiting first car</p>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Newspaper className="h-5 w-5 text-primary" />
+              <CardTitle>Latest News</CardTitle>
+            </div>
+            <CardDescription>Updates from the rally.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="flex items-start gap-4">
+              <Image
+                src="https://placehold.co/100x100.png"
+                alt="News"
+                width={100}
+                height={100}
+                className="aspect-square w-20 rounded-md object-cover"
+                data-ai-hint="rally media interview"
+              />
+              <div className="grid gap-1">
+                <p className="font-semibold">Drama on Stage 2!</p>
+                <p className="text-sm text-muted-foreground">
+                  Neuville reports suspension damage...
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <Image
+                src="https://placehold.co/100x100.png"
+                alt="News"
+                width={100}
+                height={100}
+                className="aspect-square w-20 rounded-md object-cover"
+                data-ai-hint="rally driver helmet"
+              />
+              <div className="grid gap-1">
+                <p className="font-semibold">Ogier pushes hard</p>
+                <p className="text-sm text-muted-foreground">
+                  The Frenchman is on a charge, closing the gap...
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
