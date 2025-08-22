@@ -1,6 +1,6 @@
+
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import { Award, BarChart2, Calendar, Car, MapPin, Shield, Trophy } from 'lucide-react';
+import { Award, BarChart2, Car, MapPin, Shield, Trophy } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -21,11 +21,35 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-export const dynamic = 'force-static';
-export const revalidate = 3600;
-
-// Mock data - replace with actual data fetching logic
+// Mock data fetching function - in a real app, this would fetch from a database
 const getCompetitorData = async (competitorId: string) => {
+  // If the ID is 'me', we show a generic user profile.
+  // Otherwise, we show a sample profile (Kalle's).
+  if (competitorId === 'me') {
+    return {
+      id: 'me',
+      name: 'New User',
+      country: 'N/A',
+      avatarUrl: 'https://placehold.co/128x128.png',
+      team: 'RallyStream Motorsport',
+      vehicle: {
+        make: 'Your Make',
+        model: 'Your Model',
+        class: 'Rally2',
+      },
+      bio: 'This is your competitor profile. Update your bio, vehicle, and stats from the settings page.',
+      stats: [
+        { label: 'Rallies', value: '0', icon: Trophy },
+        { label: 'Wins', value: '0', icon: Award },
+        { label: 'Podiums', value: '0', icon: BarChart2 },
+        { label: 'Stage Wins', value: '0', icon: Car },
+      ],
+      achievements: [],
+      historicalResults: [],
+    };
+  }
+  
+  // Default to Kalle's profile for other IDs for demonstration
   return {
     id: competitorId,
     name: 'Kalle Rovanperä',
@@ -62,8 +86,9 @@ const getCompetitorData = async (competitorId: string) => {
 
 export async function generateMetadata({ params }: { params: { competitorId: string } }): Promise<Metadata> {
   const competitor = await getCompetitorData(params.competitorId);
+  const title = params.competitorId === 'me' ? 'My Profile' : competitor.name;
   return {
-    title: `${competitor.name} | Competitor Profile`,
+    title: `${title} | Competitor Profile`,
     description: `View the rally career, results, and achievements of ${competitor.name}.`,
   };
 }
@@ -120,27 +145,31 @@ export default async function CompetitorProfilePage({ params }: { params: { comp
               <CardTitle>Badges & Achievements</CardTitle>
             </CardHeader>
             <CardContent>
-              <TooltipProvider>
-                <div className="flex flex-wrap gap-2">
-                  {competitor.achievements.map((ach, index) => {
-                    const Icon = ach.icon;
-                    return (
-                      <Tooltip key={index}>
-                        <TooltipTrigger>
-                          <Badge variant="outline" className="flex items-center gap-1.5 p-2 text-sm">
-                            <Icon className="h-4 w-4" />
-                            {ach.name}
-                            {ach.count && <span className="text-muted-foreground">x{ach.count}</span>}
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Achievement: {ach.name}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    );
-                  })}
-                </div>
-              </TooltipProvider>
+                {competitor.achievements.length > 0 ? (
+                  <TooltipProvider>
+                    <div className="flex flex-wrap gap-2">
+                      {competitor.achievements.map((ach, index) => {
+                        const Icon = ach.icon;
+                        return (
+                          <Tooltip key={index}>
+                            <TooltipTrigger>
+                              <Badge variant="outline" className="flex items-center gap-1.5 p-2 text-sm">
+                                <Icon className="h-4 w-4" />
+                                {ach.name}
+                                {ach.count && <span className="text-muted-foreground">x{ach.count}</span>}
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Achievement: {ach.name}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        );
+                      })}
+                    </div>
+                  </TooltipProvider>
+                ) : (
+                    <p className="text-sm text-muted-foreground">No achievements yet.</p>
+                )}
             </CardContent>
           </Card>
         </div>
@@ -163,28 +192,32 @@ export default async function CompetitorProfilePage({ params }: { params: { comp
               <CardTitle>Historical Results</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Event</TableHead>
-                    <TableHead>Year</TableHead>
-                    <TableHead>Class</TableHead>
-                    <TableHead className="text-right">Position</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {competitor.historicalResults.map((result, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="font-medium">{result.eventName}</TableCell>
-                      <TableCell>{result.year}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{result.class}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right font-bold">{result.position}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                {competitor.historicalResults.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Event</TableHead>
+                        <TableHead>Year</TableHead>
+                        <TableHead>Class</TableHead>
+                        <TableHead className="text-right">Position</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {competitor.historicalResults.map((result, index) => (
+                        <TableRow key={index}>
+                          <TableCell className="font-medium">{result.eventName}</TableCell>
+                          <TableCell>{result.year}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{result.class}</Badge>
+                          </TableCell>
+                          <TableCell className="text-right font-bold">{result.position}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                ) : (
+                    <p className="text-sm text-muted-foreground">No results to display.</p>
+                )}
             </CardContent>
           </Card>
         </div>

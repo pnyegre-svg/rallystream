@@ -25,7 +25,7 @@ const roles = [
     {
         name: 'Competitor',
         description: 'Manage your profile, track results, and view your history.',
-        href: '/competitors/user-profile', // Changed from hardcoded profile
+        href: '/competitors/me', 
         icon: Car,
     },
     {
