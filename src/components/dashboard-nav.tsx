@@ -3,36 +3,36 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-import { cn } from '@/lib/utils';
-import { buttonVariants } from '@/components/ui/button';
+import { GanttChartSquare, Wrench, ShoppingBag } from 'lucide-react';
+import { Icons } from './icons';
 
 const navItems = [
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/dashboard/events', label: 'Events' },
-  { href: '/dashboard/marketplace', label: 'Marketplace' },
-  { href: '/dashboard/community', label: 'Community' },
+  { href: '/dashboard', label: 'Overview', icon: GanttChartSquare },
+  { href: '/dashboard/ops', label: 'Operations', icon: Wrench },
+  { href: '/dashboard/marketplace', label: 'Marketplace', icon: ShoppingBag },
 ];
 
 export function DashboardNav() {
   const pathname = usePathname();
+  const isActive = (path: string) => pathname === path || pathname.startsWith(path);
 
   return (
-    <nav className="hidden items-center space-x-2 md:flex">
-      {navItems.map((item) => (
-        <Link
-          key={item.label}
-          href={item.href}
-          className={cn(
-            buttonVariants({ variant: 'ghost', size: 'sm' }),
-            (pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))) &&
-              'bg-accent text-accent-foreground',
-            'justify-start'
-          )}
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
+    <div className="flex-1">
+        <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+        {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+            <Link
+                key={item.label}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary ${isActive(item.href) ? 'bg-muted text-primary' : ''}`}
+            >
+                <Icon className="h-4 w-4" />
+                {item.label}
+            </Link>
+            );
+        })}
+        </nav>
+    </div>
   );
 }

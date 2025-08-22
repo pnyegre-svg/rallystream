@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Users, User, UserCog, Timer, ArrowRight, Car } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, User, UserCog, Timer, ArrowRight, Car, GanttChartSquare, Wrench } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icons } from "@/components/icons";
@@ -12,33 +12,26 @@ const roles = [
   {
     name: "Fan",
     description: "Follow the action with live results, news, and community.",
-    icon: Users,
-    href: "/dashboard?role=fan",
+    icon: GanttChartSquare,
+    href: "/dashboard",
   },
   {
     name: "Competitor",
     description: "Manage your profile, track results, and view your history.",
     icon: User,
-    href: "/dashboard?role=competitor",
+    href: "/competitors/kalle-rovanpera", // Example link
   },
   {
-    name: "Organizer",
-    description: "List events, manage timing, and publish results.",
-    icon: UserCog,
-    href: "/dashboard?role=organizer",
-  },
-  {
-    name: "Timekeeper",
-    description: "Get assignments and log stage times with precision.",
-    icon: Timer,
-    href: "/dashboard?role=timekeeper",
+    name: "Operations",
+    description: "Manage timing, penalties, and event logistics.",
+    icon: Wrench,
+    href: "/dashboard/ops",
   },
 ] as const;
 
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* Skip link for keyboard users */}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
@@ -58,7 +51,6 @@ export default function HomePage() {
 
       <main id="main" className="flex flex-1 items-center">
         <div className="container relative">
-          {/* Hero */}
           <section
             aria-labelledby="hero-title"
             className="mx-auto flex max-w-[980px] flex-col items-center gap-2 py-8 md:py-12 md:pb-8 lg:py-24 lg:pb-20"
@@ -86,13 +78,12 @@ export default function HomePage() {
             <div className="flex w-full items-center justify-center gap-4 py-4 md:pb-10">
               <Button asChild>
                 <Link href="/dashboard" aria-label="Go to dashboard">
-                  Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
+                  View Dashboard <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
                 </Link>
               </Button>
             </div>
           </section>
 
-          {/* Roles */}
           <section
             aria-labelledby="roles-title"
             className="space-y-6 py-8 md:py-12 lg:py-16"
@@ -110,7 +101,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="mx-auto grid justify-center gap-4 sm:grid-cols-2 md:max-w-[64rem] md:grid-cols-2 lg:grid-cols-4">
+            <div className="mx-auto grid justify-center gap-4 sm:grid-cols-2 md:max-w-[64rem] lg:grid-cols-3">
               {roles.map((role) => {
                 const Icon = role.icon;
                 return (
@@ -137,11 +128,8 @@ export default function HomePage() {
             </div>
           </section>
         </div>
-
-        {/* Minimal JSON-LD for SEO */}
         <script
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
