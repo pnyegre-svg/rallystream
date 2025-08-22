@@ -1,32 +1,24 @@
 /**
- * Import function triggers from their respective submodules:
+ * @fileoverview Main entry point for all Cloud Functions for Firebase.
  *
- * import {onCall} from "firebase-functions/v2/https";
- * import {onDocumentWritten} from "firebase-functions/v2/firestore";
- *
- * See a full list of supported triggers at https://firebase.google.com/docs/functions
+ * This file acts as a manifest, exporting all the individual function triggers
+ * from their respective modules. This keeps the codebase organized as the
+//  * platform grows.
  */
+import { setGlobalOptions } from "firebase-functions/v2";
 
-import {setGlobalOptions} from "firebase-functions";
-import {onRequest} from "firebase-functions/https";
-import * as logger from "firebase-functions/logger";
+// Set global options for all functions, e.g., region, memory, etc.
+// This helps maintain consistency and simplifies configuration.
+// We are using 'europe-west1' for all functions in this project.
+setGlobalOptions({ region: "europe-west1" });
 
-// Start writing functions
-// https://firebase.google.com/docs/functions/typescript
+// Export functions from their specific modules.
+export * from "./eventHub";
+export * from "./liveResults";
+export * from "./replay";
 
-// For cost control, you can set the maximum number of containers that can be
-// running at the same time. This helps mitigate the impact of unexpected
-// traffic spikes by instead downgrading performance. This limit is a
-// per-function limit. You can override the limit for each function using the
-// `maxInstances` option in the function's options, e.g.
-// `onRequest({ maxInstances: 5 }, (req, res) => { ... })`.
-// NOTE: setGlobalOptions does not apply to functions using the v1 API. V1
-// functions should each use functions.runWith({ maxInstances: 10 }) instead.
-// In the v1 API, each function can only serve one request per container, so
-// this will be the maximum concurrent request count.
-setGlobalOptions({ maxInstances: 10 });
+// Future functions like penalty management or user notifications would be exported here.
+// export * from "./penalties";
+// export * from "./notifications";
 
-// export const helloWorld = onRequest((request, response) => {
-//   logger.info("Hello logs!", {structuredData: true});
-//   response.send("Hello from Firebase!");
-// });
+    

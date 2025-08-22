@@ -1,47 +1,80 @@
-import * as logger from "firebase-functions/logger";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
-import { onRequest } from "firebase-functions/v2/https";
-import {getFirestore, FieldValue} from "firebase-admin/firestore";
-import * as admin from "firebase-admin";
+'use server';
+/**
+ * @fileoverview Manages live results processing for RallyStream.
+ *
+ * This file contains the core logic for calculating and updating stage leaderboards
+ * in real-time. It's designed for high efficiency and low cost by using materialized
+ * views (single-document leaderboards per stage), which fan-out clients listen to.
+ *
+ * Key features:
+ * - Listens for new time entries in Firestore.
+ * - Recomputes a stage leaderboard when a new time is added.
+ * - Stores the computed leaderboard in a separate document (`/events/{eventId}/leaderboards/{stageId}`).
+ * - Includes placeholder logic for triggering alerts on significant ranking changes.
+ */
+
+import * as logger from 'firebase-functions/logger';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onRequest } from 'firebase-functions/v2/https';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import * as admin from 'firebase-admin';
 
 if (!admin.apps.length) admin.initializeApp();
 const db = getFirestore();
 
+/**
+ * Represents a raw time entry recorded for a competitor on a stage.
+ * The `immutable` flag is a security rule convention to prevent modification.
+ */
 type TimeRow = {
   stageId: string;
   bib: string;
-  type: "start"|"inter"|"finish";
+  type: 'start' | 'inter' | 'finish';
   ms?: number;
   tsServer?: admin.firestore.Timestamp;
+  immutable?: boolean;
 };
 
+/**
+ * Represents a single competitor's entry in a materialized leaderboard.
+ */
 type Entry = {
   bib: string;
-  driver?: string;
-  vehicle?: string;
+  driver?: string; // Denormalized for convenience
+  vehicle?: string; // Denormalized for convenience
   totalMs: number;
   gapToLeadMs: number;
   position: number;
-  delta: number;
+  delta: number; // Change in position since the last update
 };
 
 // This threshold can be configured later, e.g., via Remote Config
 const RANKING_CHANGE_ALERT_THRESHOLD = 2;
 
+/**
+ * Computes the leaderboard for a given stage by aggregating all time entries.
+ * This function is the core of the live results engine.
+ * @param eventId The ID of the event.
+ * @param stageId The ID of the stage to compute.
+ * @returns The number of competitors ranked in the leaderboard.
+ */
 async function computeStageLeaderboard(eventId: string, stageId: string) {
-  const timesSnap = await db.collection(`events/${eventId}/times`)
-    .where("stageId","==",stageId)
+  const timesSnap = await db
+    .collection(`events/${eventId}/times`)
+    .where('stageId', '==', stageId)
     .get();
 
-  const byBib = new Map<string, {start?: number; finish?: number}>();
-  timesSnap.forEach(d => {
+  // Aggregate start and finish times for each bib number.
+  const byBib = new Map<string, { start?: number; finish?: number }>();
+  timesSnap.forEach((d) => {
     const t = d.data() as TimeRow;
     const rec = byBib.get(t.bib) ?? {};
-    if (t.type === "start" && t.ms != null) rec.start = t.ms;
-    if (t.type === "finish" && t.ms != null) rec.finish = t.ms;
+    if (t.type === 'start' && t.ms != null) rec.start = t.ms;
+    if (t.type === 'finish' && t.ms != null) rec.finish = t.ms;
     byBib.set(t.bib, rec);
   });
 
+  // Calculate total time for each competitor who has both a start and finish time.
   const entries: Entry[] = [];
   byBib.forEach((v, bib) => {
     if (v.start != null && v.finish != null) {
@@ -50,24 +83,28 @@ async function computeStageLeaderboard(eventId: string, stageId: string) {
     }
   });
 
-  entries.sort((a,b)=> a.totalMs - b.totalMs);
+  // Sort entries by total time to determine rankings.
+  entries.sort((a, b) => a.totalMs - b.totalMs);
+
+  // Calculate position and gap to leader.
   if (entries.length) {
     const lead = entries[0].totalMs;
     entries.forEach((e, idx) => {
-      e.position = idx+1;
+      e.position = idx + 1;
       e.gapToLeadMs = e.totalMs - lead;
     });
   }
 
-  // compute delta vs previous
+  // To compute the change in position (delta), we fetch the *previous* leaderboard state.
   const lbRef = db.doc(`events/${eventId}/leaderboards/${stageId}`);
   const prev = await lbRef.get();
   const prevPos = new Map<string, number>();
   if (prev.exists) {
     const data = prev.data() as { entries?: Entry[] };
-    (data.entries ?? []).forEach(e => prevPos.set(e.bib, e.position));
+    (data.entries ?? []).forEach((e) => prevPos.set(e.bib, e.position));
   }
-  entries.forEach(e => {
+
+  entries.forEach((e) => {
     const before = prevPos.get(e.bib);
     e.delta = before == null ? 0 : before - e.position; // + means gained places
 
@@ -80,19 +117,27 @@ async function computeStageLeaderboard(eventId: string, stageId: string) {
     }
   });
 
-  await lbRef.set({
-    stageId,
-    updatedAt: FieldValue.serverTimestamp(),
-    entries
-  }, { merge: true });
+  // Atomically write the newly computed leaderboard. Clients listen to this doc.
+  await lbRef.set(
+    {
+      stageId,
+      updatedAt: FieldValue.serverTimestamp(),
+      entries,
+    },
+    { merge: true }
+  );
 
   return entries.length;
 }
 
+/**
+ * A Firestore trigger that runs whenever a new time document is created.
+ * This is the entry point for our real-time results processing.
+ */
 export const recomputeLeaderboard = onDocumentCreated(
   {
-    document: "events/{eventId}/times/{timeId}",
-    region: "europe-west1"
+    document: 'events/{eventId}/times/{timeId}',
+    region: 'europe-west1',
   },
   async (event) => {
     const { eventId } = event.params as { eventId: string };
@@ -100,24 +145,32 @@ export const recomputeLeaderboard = onDocumentCreated(
     if (!time?.stageId) return;
 
     // **Alerting Logic Placeholder for Start/Finish**
+    // This is a good place to trigger alerts for key moments in the race.
     if (time.type === 'start' || time.type === 'finish') {
         logger.info(`ALERT: Bib ${time.bib} has ${time.type}ed stage ${time.stageId}.`);
         // e.g., sendAlertsForBib(time.bib, `${time.type}ed stage ${time.stageId}`);
     }
     
+    // Asynchronously kick off the leaderboard computation.
     const count = await computeStageLeaderboard(eventId, time.stageId);
-    logger.log("Leaderboard updated", { eventId, stageId: time.stageId, count });
+    logger.log('Leaderboard updated', { eventId, stageId: time.stageId, count });
   }
 );
 
+/**
+ * An HTTP-callable function to fetch the latest materialized leaderboard for a stage.
+ * This is used for initial page loads before the real-time listener attaches.
+ */
 export const getLeaderboard = onRequest(
-  { region: "europe-west1", cors: true },
+  { region: 'europe-west1', cors: true },
   async (req, res) => {
-    const eventId = String(req.query.eventId ?? "");
-    const stageId = String(req.query.stageId ?? "");
-    if (!eventId || !stageId) return res.status(400).json({ error: "Missing params" });
+    const eventId = String(req.query.eventId ?? '');
+    const stageId = String(req.query.stageId ?? '');
+    if (!eventId || !stageId) return res.status(400).json({ error: 'Missing params' });
     const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
-    if (!snap.exists) return res.status(404).json({ error: "Not found" });
+    if (!snap.exists) return res.status(404).json({ error: 'Not found' });
     return res.json(snap.data());
   }
 );
+
+    
