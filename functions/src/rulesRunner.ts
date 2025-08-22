@@ -97,4 +97,3 @@ export const applySportingRules = functions
     logger.info(`Successfully applied ${adjustmentsToApply.size} adjustments.`);
     return { status: "success", applied: adjustmentsToApply.size };
   });
-

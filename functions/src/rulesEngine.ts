@@ -106,4 +106,3 @@ export const sportingRulesRegistry: SportingRule[] = [
   // - neutralizedSectionCreditRule
   // - superRallyPenaltyRule
 ];
-
