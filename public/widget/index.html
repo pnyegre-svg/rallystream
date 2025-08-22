@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RallyStream Leaderboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="widget-container">
+        <h1 id="widget-title">Live Leaderboard</h1>
+        <div id="leaderboard-table-container">
+            <!-- Table will be injected here by JS -->
+            <p>Loading...</p>
+        </div>
+        <div id="sponsor-overlay">
+            <!-- Sponsor info will be injected here -->
+        </div>
+        <div class="footer">
+            Powered by <strong>RallyStream</strong>
+        </div>
+    </div>
+    <script src="widget.js"></script>
+    <!--
+      Embed snippet for organizers:
+      <iframe
+        src="https://YOUR_DOMAIN/widget/?event=EVENT_ID&stage=STAGE_ID"
+        width="100%" height="520" style="border:0; overflow:hidden;"
+        scrolling="no" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    -->
+</body>
+</html>
