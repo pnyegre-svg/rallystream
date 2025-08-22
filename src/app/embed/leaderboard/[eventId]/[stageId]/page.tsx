@@ -1,0 +1,105 @@
+import LiveTickerClient from '@/app/events/[eventId]/stages/[stageId]/LiveTickerClient';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+export const dynamic = 'force-static';
+export const revalidate = 5;
+
+type Entry = {
+  bib: string;
+  driver?: string;
+  vehicle?: string;
+  totalMs: number;
+  gapToLeadMs: number;
+  position: number;
+  delta: number;
+};
+
+async function fetchLeaderboard(
+  eventId: string,
+  stageId: string
+): Promise<{ entries: Entry[]; updatedAt?: any } | null> {
+  const base = process.env.NEXT_PUBLIC_FUNCTIONS_URL;
+  if (!base) {
+    console.error('NEXT_PUBLIC_FUNCTIONS_URL is not set');
+    return null;
+  }
+  try {
+    const res = await fetch(
+      `${base}/getLeaderboard?eventId=${eventId}&stageId=${stageId}`,
+      { next: { revalidate: 5, tags: [`leaderboard:${eventId}:${stageId}`] } }
+    );
+    if (!res.ok) {
+      console.error(`Failed to fetch leaderboard: ${res.status}`);
+      return null;
+    }
+    return res.json();
+  } catch (error) {
+    console.error('Error fetching leaderboard:', error);
+    return null;
+  }
+}
+
+export default async function LeaderboardEmbedPage({
+  params,
+}: {
+  params: { eventId: string; stageId: string };
+}) {
+  const data = await fetchLeaderboard(params.eventId, params.stageId);
+  const entries = data?.entries ?? [];
+
+  return (
+    <div className="p-2">
+      <h1 className="mb-2 text-lg font-bold">
+        Live Leaderboard - Stage {params.stageId}
+      </h1>
+      <div className="overflow-hidden rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="h-8 px-2 py-1">#</TableHead>
+              <TableHead className="h-8 px-2 py-1">Bib</TableHead>
+              <TableHead className="h-8 px-2 py-1">Total</TableHead>
+              <TableHead className="h-8 px-2 py-1 text-right">Gap</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {entries.map((e) => (
+              <TableRow key={e.bib}>
+                <TableCell className="px-2 py-1 font-medium">
+                  {e.position}
+                </TableCell>
+                <TableCell className="px-2 py-1">{e.bib}</TableCell>
+                <TableCell className="px-2 py-1">
+                  {(e.totalMs / 1000).toFixed(1)}s
+                </TableCell>
+                <TableCell className="px-2 py-1 text-right">
+                  {e.gapToLeadMs > 0
+                    ? `+${(e.gapToLeadMs / 1000).toFixed(1)}`
+                    : '-'}
+                </TableCell>
+              </TableRow>
+            ))}
+             {entries.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                    Waiting for data...
+                    </TableCell>
+                </TableRow>
+             )}
+          </TableBody>
+        </Table>
+      </div>
+      <LiveTickerClient eventId={params.eventId} stageId={params.stageId} />
+       <p className="mt-2 text-right text-xs text-muted-foreground">
+        Powered by RallyStream
+      </p>
+    </div>
+  );
+}
