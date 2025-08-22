@@ -5,18 +5,23 @@
  * from their respective modules. This keeps the codebase organized as the
 //  * platform grows.
  */
+
+import * as admin from "firebase-admin";
 import { setGlobalOptions } from "firebase-functions/v2";
+
+// Initialize Firebase Admin SDK.
+// It's safe to call this at the top level; it's a no-op if already initialized.
+admin.initializeApp();
 
 // Set global options for all functions, e.g., region, memory, etc.
 // This helps maintain consistency and simplifies configuration.
-// We are using 'europe-west3' for all functions in this project.
 setGlobalOptions({ region: "europe-west3" });
 
 // Export functions from their specific modules.
-export * from "./eventHub";
-export * from "./liveResults";
-export * from "./replay";
-
-// Future functions like penalty management or user notifications would be exported here.
-// export * from "./penalties";
-// export * from "./notifications";
+export * from "./auth";
+export * from "./timewrite";
+export * from "./penalties";
+export * from "./leaderboard";
+export * from "./alerts";
+export * from "./http";
+export * from "./posts";
