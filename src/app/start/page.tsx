@@ -26,19 +26,19 @@ const roles = [
     {
         name: 'Organizer',
         description: 'Set up events, manage entries, and oversee the rally.',
-        href: '/competitors/me',
+        href: '/dashboard',
         icon: Settings,
     },
     {
         name: 'Timekeeper',
         description: 'Capture start, intermediate, and finish times reliably.',
-        href: '/competitors/me',
+        href: '/dashboard/ops?mode=timekeeper',
         icon: BarChart,
     },
     {
         name: 'Steward',
         description: 'Resolve conflicts, apply penalties, and ensure fairness.',
-        href: '/competitors/me',
+        href: '/dashboard/steward',
         icon: Gavel,
     },
 ];
