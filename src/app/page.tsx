@@ -3,9 +3,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ChevronRight,
 } from 'lucide-react';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth } from '@/lib/firebase.client';
+
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -74,6 +78,19 @@ const featuredEvents = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/start');
+    } catch (error) {
+      console.error("Error signing in with Google: ", error);
+      // Optionally, show a toast notification to the user
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -98,7 +115,7 @@ export default function HomePage() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4">
-                  <Button variant="outline">
+                  <Button variant="outline" onClick={handleGoogleSignIn}>
                     <Icons.logo className="mr-2 h-4 w-4" />
                     Sign up with Google
                   </Button>
@@ -151,7 +168,7 @@ export default function HomePage() {
         </div>
       </header>
       <main className="flex-1">
-        <section className="container space-y-6 py-8 md:py-12 lg:py-16">
+        <section className="container space-y-6 py-8 text-center md:py-12 lg:py-16">
           <div className="mx-auto flex max-w-[58rem] flex-col items-center space-y-4 text-center">
             <h1 className="text-balance text-4xl font-bold leading-tight tracking-tighter md:text-6xl">
               Follow RallyStream Live
@@ -161,7 +178,7 @@ export default function HomePage() {
               needed to follow live results.
             </p>
             <div className="flex gap-4">
-              <Button asChild>
+               <Button asChild>
                 <Link href="/start">Get Started</Link>
               </Button>
               <Button variant="outline" asChild>
@@ -243,8 +260,8 @@ export default function HomePage() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="ml-[-75px]" />
-              <CarouselNext className="mr-[-75px]" />
+              <CarouselPrevious className="ml-[-50px]" />
+              <CarouselNext className="mr-[-50px]" />
             </Carousel>
           </div>
         </section>
