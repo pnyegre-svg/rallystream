@@ -61,7 +61,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main id="main" className="flex flex-1 items-center">
+      <main id="main" className="flex-1">
         <div className="container relative">
           <section
             aria-labelledby="hero-title"
@@ -98,7 +98,7 @@ export default function HomePage() {
 
           <section
             aria-labelledby="roles-title"
-            className="flex flex-col items-center space-y-6 py-8 md:py-12 lg:py-16"
+            className="mx-auto flex max-w-5xl flex-col items-center space-y-6 py-8 md:py-12 lg:py-16"
           >
             <div className="mx-auto flex max-w-5xl flex-col items-center space-y-4 text-center">
               <h2
