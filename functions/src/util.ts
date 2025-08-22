@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Utility functions shared across the Cloud Functions backend.
  */

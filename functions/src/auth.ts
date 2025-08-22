@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Manages user roles and custom claims.
  * This is a critical security function and should only be callable by
