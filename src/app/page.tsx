@@ -201,7 +201,7 @@ export default function HomePage() {
 
         <section
           id="featured-events"
-          className="container space-y-6 rounded-t-lg bg-slate-50 py-8 dark:bg-slate-900 md:py-12 lg:py-16"
+          className="container space-y-6 py-8 md:py-12 lg:py-16"
         >
           <div className="mx-auto flex max-w-[58rem] flex-col items-center">
             <h2 className="text-3xl font-bold leading-[1.1] tracking-tighter sm:text-3xl md:text-5xl">
@@ -276,5 +276,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
