@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import {
   Calendar,
   Cloud,
@@ -9,6 +8,9 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import MapClient from "./MapClient";
+import LiveFeedClient from "./LiveFeedClient";
+
 export const dynamic = "force-static";
 export const revalidate = 120;
 
@@ -33,9 +35,6 @@ async function fetchHub(eventId:string): Promise<{ event: EventDoc; stages: Stag
     return null;
   }
 }
-
-const MapClient = dynamic(() => import("./MapClient"), { ssr:false });
-const LiveFeedClient = dynamic(() => import("./LiveFeedClient"), { ssr:false });
 
 export default async function Page({ params }: { params:{ eventId:string }}) {
   const data = await fetchHub(params.eventId);
