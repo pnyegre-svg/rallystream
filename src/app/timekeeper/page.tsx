@@ -50,9 +50,9 @@ export default function TimekeeperPage() {
         if (result.status === 'DUPLICATE-ACK') {
            toast({
             title: 'Already Recorded',
-            description: `Time for Bib #${bib} was already saved.`,
+            description: `Time for Bib #${bib} was already saved. No action taken.`,
           });
-        } else {
+        } else { // ACCEPTED
            toast({
             title: 'Time Recorded',
             description: `Bib #${bib} ${type} time saved successfully.`,

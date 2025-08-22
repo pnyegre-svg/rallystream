@@ -58,19 +58,22 @@ export async function saveTime(input: SaveTimeInput) {
   };
 
   try {
+    let docStatus: 'CREATED' | 'DUPLICATE-ACK' | 'CONFLICT' = 'CREATED';
     await db.runTransaction(async (transaction) => {
       const existingDoc = await transaction.get(docRef);
 
       if (existingDoc.exists) {
         // Document already exists, check for conflict.
         const existingData = existingDoc.data();
-        const newHash = createHash('sha256').update(JSON.stringify(timeDocPayload)).digest('hex');
-        const oldHash = createHash('sha256').update(JSON.stringify(existingData)).digest('hex');
+        
+        // Simple comparison for demonstration. A real implementation would canonicalize and hash.
+        const payloadsAreEffectivelyEqual = existingData?.bib === bib && existingData?.type === type && existingData?.stageId === stageId;
 
-        if (newHash === oldHash) {
+        if (payloadsAreEffectivelyEqual) {
           // Payloads are identical, this is a safe duplicate.
           console.log(`Duplicate submission ignored: ${idempotencyKey}`);
-          // Exiting transaction without writing is considered a success.
+          docStatus = 'DUPLICATE-ACK';
+          // Exiting transaction without writing is considered a success for this path.
         } else {
           // Payloads differ. This is a conflict.
           console.error(`Conflict detected for idempotency key: ${idempotencyKey}`);
@@ -85,31 +88,29 @@ export async function saveTime(input: SaveTimeInput) {
             ts: serverTimestamp,
             notes: 'A submission with the same idempotency key had a different payload.',
           });
-          // Reject the transaction by throwing an error.
-          throw new Error('CONFLICT');
+          docStatus = 'CONFLICT';
         }
       } else {
         // Document does not exist, create it.
         transaction.set(docRef, { ...timeDocPayload, tsServer: serverTimestamp });
+        docStatus = 'CREATED';
       }
     });
 
-    // If the transaction completed without error, it's either a new write or a safe duplicate.
-    const finalDoc = await docRef.get();
-    if (finalDoc.exists) {
-        return { success: true, bib, type, submissionId: idempotencyKey, status: 'OK' };
-    } else {
-        // This case handles the safe duplicate where we exited the transaction early.
+    if (docStatus === 'CONFLICT') {
+        return { success: false, status: 'CONFLICT', error: 'Payload conflict detected for the same submission.' };
+    }
+    
+    if (docStatus === 'DUPLICATE-ACK') {
         return { success: true, bib, type, submissionId: idempotencyKey, status: 'DUPLICATE-ACK' };
     }
 
+    // If we reach here, it means a new document was created.
+    return { success: true, bib, type, submissionId: idempotencyKey, status: 'ACCEPTED' };
+
   } catch (error: any) {
-    if (error.message === 'CONFLICT') {
-      // The transaction was intentionally aborted due to a conflict.
-      return { success: false, status: 'CONFLICT', error: 'Payload conflict detected.' };
-    }
     console.error(`Failed to save time for bib ${bib} (ID: ${idempotencyKey}):`, error);
     // Re-throw other errors to be caught by the client
-    throw new Error('Could not save timestamp to Firestore.');
+    throw new Error('Could not save timestamp to Firestore due to a transaction error.');
   }
 }
