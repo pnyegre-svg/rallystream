@@ -10,6 +10,10 @@ interface SaveTimeInput {
   stageId: string;
   bib: string;
   type: 'start' | 'finish';
+  // These fields are added to support a more robust data contract
+  // even if they are not all used in V1 of the client.
+  deviceId?: string;
+  localMonotonicMs?: number;
 }
 
 /**
@@ -19,7 +23,8 @@ interface SaveTimeInput {
  * idempotent document ID to prevent duplicate submissions.
  */
 export async function saveTime(input: SaveTimeInput) {
-  const { eventId, stageId, bib, type } = input;
+  const { eventId, stageId, bib, type, deviceId = 'web-kiosk-v1' } = input;
+  const localMonotonicMs = input.localMonotonicMs ?? Date.now(); // Fallback for simplicity
 
   if (!eventId || !stageId || !bib || !type) {
     throw new Error('Invalid input: Missing required fields.');
@@ -37,10 +42,21 @@ export async function saveTime(input: SaveTimeInput) {
 
   try {
     const timeDoc = {
+      // Data contract fields
+      eventId,
       stageId,
+      carId: bib,
+      control: type,
+      valueMs: Date.now(), // Absolute timestamp in ms since epoch
+      deviceId,
+      localMonotonicMs,
+      submittedBy: 'timekeeper/web-kiosk-v1', // Should be replaced with auth UID
+      correlationId: `${eventId}:${stageId}:${deviceId}:${localMonotonicMs}`,
+
+      // Original fields for compatibility with existing logic
       bib,
       type,
-      ms: Date.now(), // Client-reported time
+      ms: Date.now(),
       tsServer: FieldValue.serverTimestamp(),
       source: 'web',
       immutable: true, // A flag for security rules

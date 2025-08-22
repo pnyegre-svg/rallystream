@@ -9,10 +9,12 @@
 import { z } from "zod";
 
 /**
- * Schema for a time submission record. This is the raw data captured by
- * a timekeeper or imported from another system.
+ * Schema for a time submission record, aligned with the secure contract.
+ * This is the raw data captured by a timekeeper or imported from another system.
  */
 export const TimeSubmissionSchema = z.object({
+  eventId: z.string().min(1),
+  stageId: z.string().min(1),
   carId: z.string().min(1),
   control: z.enum(["start", "inter", "finish", "stop"]),
   valueMs: z
@@ -21,12 +23,28 @@ export const TimeSubmissionSchema = z.object({
     .positive()
     .describe("Absolute timestamp in milliseconds since the Unix epoch."),
   deviceId: z.string().optional(),
-  localTs: z.number().optional(),
-  serverTs: z.any().describe("Firestore Server Timestamp"),
-  source: z.enum(["timekeeper", "import", "correction"]),
-  checksum: z.string().optional(),
+  localMonotonicMs: z
+    .number()
+    .int()
+    .positive()
+    .describe("Monotonic timestamp from the device in milliseconds."),
   submittedBy: z.string().min(1),
-  reason: z.string().optional(),
+  correlationId: z.string().min(1),
+  attestation: z
+    .object({
+      alg: z.string(),
+      nonce: z.string(),
+      sigHex: z.string(),
+    })
+    .optional(),
+
+  // Legacy fields for compatibility
+  bib: z.string(),
+  type: z.enum(["start", "inter", "finish"]),
+  ms: z.number().int().positive().optional(),
+  tsServer: z.any().describe("Firestore Server Timestamp"),
+  source: z.string().optional(),
+  immutable: z.boolean().optional(),
 });
 
 /**
@@ -58,6 +76,7 @@ export const PenaltyOrAdjustmentSchema = z.object({
 /**
  * Schema for a materialized stage result. This document aggregates all data
  * for a single car on a single stage, including their raw time and any
+
  * penalties or adjustments. It's the source for the final leaderboard.
  */
 export const StageResultSchema = z.object({

@@ -30,15 +30,21 @@ const db = getFirestore();
  * The `immutable` flag is a security rule convention to prevent modification.
  */
 type TimeRow = {
+  // New secure contract fields
+  eventId: string;
   stageId: string;
+  carId: string;
+  control: 'start' | 'inter' | 'finish' | 'stop';
+  valueMs: number;
+  correlationId: string;
+  submittedBy: string;
+
+  // Legacy fields for simplicity in this implementation
   bib: string;
-  type: 'start' | 'inter' | 'finish';
+  type: 'start' | 'finish';
   ms?: number;
-  tsServer?: admin.firestore.Timestamp;
-  immutable?: boolean;
-  source?: string;
-  submittedBy?: string;
 };
+
 
 // This threshold can be configured later, e.g., via Remote Config
 const RANKING_CHANGE_ALERT_THRESHOLD = 2;
@@ -196,6 +202,7 @@ export const recomputeLeaderboard = onDocumentCreated(
         eventId,
         timeId,
         stageId: time?.stageId,
+        correlationId: time?.correlationId,
     };
 
     if (!time?.stageId) {
@@ -243,7 +250,7 @@ export const getLeaderboard = onRequest(
     const stageId = String(req.query.stageId ?? '');
     if (!eventId || !stageId) return res.status(400).json({ error: 'Missing params' });
     const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
-    if (!snap.exists) return res.status(404).json({ error: 'Not found' });
+    if (!snap.exists) return res.status(4_04).json({ error: 'Not found' });
     
     res.set('Cache-Control', 'public, max-age=5, s-maxage=30');
     return res.json(snap.data());
