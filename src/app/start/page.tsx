@@ -70,13 +70,16 @@ export default function StartPage() {
                         {roles.map((role) => {
                             const Icon = role.icon;
                             return (
-                                <Link href={role.href} key={role.name} className="flex md:w-[calc(50%-0.5rem)] lg:w-[calc(33.33%-1rem)]">
-                                <Card className="flex flex-1 flex-col transition-all hover:border-primary hover:shadow-lg">
-                                    <CardHeader className="flex-row items-center gap-4">
-                                        <div className="rounded-full border bg-muted p-2">
-                                            <Icon className="h-6 w-6 text-primary" />
+                                <Link href={role.href} key={role.name} className="group flex w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.33%-1rem)]">
+                                <Card className="flex w-full flex-col transition-all group-hover:border-primary group-hover:shadow-lg group-hover:-translate-y-1">
+                                    <CardHeader className="flex-row items-center justify-between gap-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="rounded-full border bg-muted p-2">
+                                                <Icon className="h-6 w-6 text-primary" />
+                                            </div>
+                                            <CardTitle>{role.name}</CardTitle>
                                         </div>
-                                        <CardTitle>{role.name}</CardTitle>
+                                        <ArrowRight className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                                     </CardHeader>
                                     <CardContent className="flex-1">
                                         <CardDescription>{role.description}</CardDescription>
