@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Defines the data structures and validation schemas for the
  * RallyStream application using the Zod library. This provides a single
@@ -46,17 +47,17 @@ export const PenaltyOrAdjustmentSchema = z.object({
   notes: z.string().optional(),
   issuedBy: z.string().min(1),
   issuedAt: z.any().describe("Firestore Server Timestamp"),
-  provenance: z.object({
-    stewardUid: z.string().min(1),
-    signature: z.string().optional(),
-  }).optional(),
+  provenance: z
+    .object({
+      stewardUid: z.string().min(1),
+      signature: z.string().optional(),
+    })
+    .optional(),
 });
-
 
 /**
  * Schema for a materialized stage result. This document aggregates all data
  * for a single car on a single stage, including their raw time and any
-
  * penalties or adjustments. It's the source for the final leaderboard.
  */
 export const StageResultSchema = z.object({
@@ -77,3 +78,16 @@ export const StageResultSchema = z.object({
   notes: z.string().optional(),
   updatedAt: z.any().describe("Firestore Server Timestamp"),
 });
+
+/**
+ * Represents a single competitor's entry in a materialized leaderboard.
+ */
+export type Entry = {
+  bib: string;
+  driver?: string; // Denormalized for convenience
+  vehicle?: string; // Denormalized for convenience
+  totalMs: number;
+  gapToLeadMs: number;
+  position: number;
+  delta: number; // Change in position since the last update
+};

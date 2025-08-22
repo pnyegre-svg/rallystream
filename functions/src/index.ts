@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Main entry point for all Cloud Functions for Firebase.
  *
@@ -23,3 +24,4 @@ export * from "./liveResults";
 export * from "./eventHub";
 export * from "./replay";
 export * from "./rulesRunner";
+export * from "./adjustments";

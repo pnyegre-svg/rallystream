@@ -20,6 +20,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onRequest } from 'firebase-functions/v2/https';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import * as admin from 'firebase-admin';
+import type { Entry } from './types';
 
 if (!admin.apps.length) admin.initializeApp();
 const db = getFirestore();
@@ -37,19 +38,6 @@ type TimeRow = {
   immutable?: boolean;
   source?: string;
   submittedBy?: string;
-};
-
-/**
- * Represents a single competitor's entry in a materialized leaderboard.
- */
-type Entry = {
-  bib: string;
-  driver?: string; // Denormalized for convenience
-  vehicle?: string; // Denormalized for convenience
-  totalMs: number;
-  gapToLeadMs: number;
-  position: number;
-  delta: number; // Change in position since the last update
 };
 
 // This threshold can be configured later, e.g., via Remote Config
@@ -91,27 +79,45 @@ async function createAuditLog(
  * @param stageId The ID of the stage to compute.
  * @returns The number of competitors ranked in the leaderboard.
  */
-async function computeStageLeaderboard(eventId: string, stageId: string) {
+export async function computeStageLeaderboard(eventId: string, stageId: string) {
   const timesSnap = await db
     .collection(`events/${eventId}/times`)
     .where('stageId', '==', stageId)
     .get();
 
   // Aggregate start and finish times for each bib number.
-  const byBib = new Map<string, { start?: number; finish?: number }>();
+  const byBib = new Map<string, { start?: number; finish?: number; penalties: number }>();
   timesSnap.forEach((d) => {
     const t = d.data() as TimeRow;
-    const rec = byBib.get(t.bib) ?? {};
+    const rec = byBib.get(t.bib) ?? { penalties: 0 };
     if (t.type === 'start' && t.ms != null) rec.start = t.ms;
     if (t.type === 'finish' && t.ms != null) rec.finish = t.ms;
     byBib.set(t.bib, rec);
   });
+  
+  // Aggregate adjustments
+  const adjustmentsSnap = await db.collection(`events/${eventId}/adjustments`)
+    .where('scope.type', '==', 'stage')
+    .where('scope.stageId', '==', stageId)
+    .get();
+
+  adjustmentsSnap.forEach(doc => {
+    const adj = doc.data();
+    const carId = adj.scope.carId;
+    if (byBib.has(carId)) {
+        const rec = byBib.get(carId)!;
+        rec.penalties = (rec.penalties ?? 0) + (adj.deltaMs ?? 0);
+        byBib.set(carId, rec);
+    }
+  });
+
 
   // Calculate total time for each competitor who has both a start and finish time.
   const entries: Entry[] = [];
   byBib.forEach((v, bib) => {
     if (v.start != null && v.finish != null) {
-      const total = Math.max(0, v.finish - v.start);
+      const rawTime = Math.max(0, v.finish - v.start);
+      const total = rawTime + v.penalties;
       entries.push({ bib, totalMs: total, gapToLeadMs: 0, position: 0, delta: 0 });
     }
   });
