@@ -22,6 +22,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 
 export const dynamic = 'force-static';
 export const revalidate = 3600;
@@ -48,36 +55,43 @@ const featuredEvents = [
     status: 'Upcoming',
     href: '#',
   },
+   {
+    name: 'Safari Rally Kenya',
+    date: 'June 27-30, 2024',
+    location: 'Naivasha, Kenya',
+    status: 'Recap',
+    href: '#',
+  },
 ];
 
 const roles = [
   {
     name: 'Fan',
-    description: 'Follow the action with live results, news, and community.',
+    description: 'Watch live. Zero friction.',
     icon: GanttChartSquare,
     href: '/dashboard',
   },
   {
     name: 'Competitor',
-    description: 'Manage your profile, track results, and view your history.',
+    description: 'Register, race, get official results.',
     icon: User,
     href: '/competitors/kalle-rovanpera',
   },
   {
     name: 'Organizer',
-    description: 'Set up events, manage entries, and oversee the rally.',
+    description: 'Run your event—end-to-end.',
     icon: Briefcase,
     href: '/dashboard/ops?mode=organizer',
   },
   {
     name: 'Timekeeper',
-    description: 'Capture start, intermediate, and finish times reliably.',
+    description: 'Capture times, even offline.',
     icon: Timer,
     href: '/dashboard/ops?mode=timekeeper',
   },
   {
     name: 'Steward',
-    description: 'Resolve conflicts, apply penalties, and ensure fairness.',
+    description: 'Make it fair. Publish official.',
     icon: Shield,
     href: '/dashboard/steward',
   },
@@ -101,61 +115,79 @@ export default function HomePage() {
 
       <main id="main" className="flex-1">
         {/* Hero Section */}
-        <section className="container py-12 text-center">
-             <Badge
-                variant="secondary"
-                className="rounded-full px-4 py-1 text-sm font-medium"
-              >
-                <Car className="mr-2 h-4 w-4" aria-hidden />
-                The Heart of the Rally
-              </Badge>
+        <section className="container py-12 text-center lg:py-20">
               <h1
-                className="mt-4 text-4xl font-bold leading-tight tracking-tighter md:text-6xl lg:leading-[1.1]"
+                className="text-4xl font-bold leading-tight tracking-tighter md:text-6xl lg:leading-[1.1]"
               >
-                One Platform, Every Checkpoint
+                Follow RallyStream Live
               </h1>
               <p className="mx-auto mt-4 max-w-[750px] text-lg text-muted-foreground sm:text-xl">
-                From event discovery and live timing to a thriving fan community
-                and marketplace, RallyStream handles the entire rally lifecycle.
+                The ultimate platform for the entire rally lifecycle. No account needed to follow live results.
               </p>
+               <div className="mt-6 flex justify-center gap-4">
+                <Button size="lg" asChild>
+                    <Link href="/events/rally-finland-2024">
+                        Follow Live <ArrowRight className="ml-2" />
+                    </Link>
+                </Button>
+                <Button size="lg" variant="outline">
+                    Browse All Events
+                </Button>
+            </div>
         </section>
 
         {/* Featured Events Section */}
         <section className="container py-8">
             <h2 className="mb-6 text-3xl font-bold">Featured Events</h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {featuredEvents.map((event) => (
-                    <Card key={event.name} className="flex flex-col">
+            <Carousel
+              opts={{
+                align: 'start',
+                loop: true,
+              }}
+              className="w-full"
+            >
+              <CarouselContent>
+                {featuredEvents.map((event, index) => (
+                  <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                    <div className="p-1">
+                      <Card className="flex h-full flex-col">
                         <CardHeader>
-                            <div className="flex items-center justify-between">
-                                <CardTitle>{event.name}</CardTitle>
-                                {event.status === 'Live' && <Badge variant="destructive" className="animate-pulse">Live</Badge>}
-                                {event.status === 'Upcoming' && <Badge variant="secondary">Upcoming</Badge>}
-                            </div>
-                            <CardDescription className="flex items-center gap-2 pt-2">
-                               <Calendar className="h-4 w-4" /> {event.date}
-                            </CardDescription>
-                             <CardDescription className="flex items-center gap-2">
-                               <MapPin className="h-4 w-4" /> {event.location}
-                            </CardDescription>
+                          <div className="flex items-center justify-between">
+                            <CardTitle>{event.name}</CardTitle>
+                            {event.status === 'Live' && <Badge variant="destructive" className="animate-pulse">Live</Badge>}
+                            {event.status === 'Upcoming' && <Badge variant="secondary">Upcoming</Badge>}
+                             {event.status === 'Recap' && <Badge variant="outline">Recap</Badge>}
+                          </div>
+                          <CardDescription className="flex items-center gap-2 pt-2">
+                            <Calendar className="h-4 w-4" /> {event.date}
+                          </CardDescription>
+                          <CardDescription className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" /> {event.location}
+                          </CardDescription>
                         </CardHeader>
                         <CardContent className="flex-1"></CardContent>
                         <CardFooter>
-                            <Button asChild className="w-full">
-                                <Link href={event.href}>
-                                    Go to Event Hub <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
+                          <Button asChild className="w-full">
+                            <Link href={event.href}>
+                              {event.status === 'Recap' ? 'View Results' : 'Go to Event Hub'}
+                              <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                          </Button>
                         </CardFooter>
-                    </Card>
+                      </Card>
+                    </div>
+                  </CarouselItem>
                 ))}
-            </div>
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel>
         </section>
 
         {/* Roles Section */}
         <section className="container py-12">
            <div className="mx-auto max-w-3xl text-center">
-             <h2 className="text-3xl font-bold sm:text-4xl">Built for Everyone in the Rally</h2>
+             <h2 className="text-3xl font-bold sm:text-4xl">How will you use RallyStream?</h2>
              <p className="mt-4 text-muted-foreground">
                 First, create an account. Then, select the role that best fits you. You can request additional roles later.
              </p>
