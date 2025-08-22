@@ -1,12 +1,3 @@
-import Link from 'next/link';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
 import { DashboardMobileNav } from './dashboard-mobile-nav';
 import { SearchInput } from './search-input';
 import { UserNav } from './user-nav';

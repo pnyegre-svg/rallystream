@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { LucideIcon } from 'lucide-react';
 import {
   Calendar,
   Home,
@@ -13,14 +14,24 @@ import { Icons } from './icons';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { Button } from './ui/button';
 
-const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: Home },
-    { href: '/dashboard/events', label: 'Events', icon: Calendar },
-    { href: '/dashboard/marketplace', label: 'Marketplace', icon: ShoppingBag },
-    { href: '/dashboard/community', label: 'Community', icon: Users },
+const navIcons = {
+  Home,
+  Calendar,
+  ShoppingBag,
+  Users,
+  Settings,
+} as const;
+
+type NavIconName = keyof typeof navIcons;
+
+const navLinks: { href: string; label: string; icon: NavIconName }[] = [
+    { href: '/dashboard', label: 'Dashboard', icon: 'Home' },
+    { href: '/dashboard/events', label: 'Events', icon: 'Calendar' },
+    { href: '/dashboard/marketplace', label: 'Marketplace', icon: 'ShoppingBag' },
+    { href: '/dashboard/community', label: 'Community', icon: 'Users' },
 ];
 
-const settingsLink = { href: '/dashboard/settings', label: 'Settings', icon: Settings };
+const settingsLink = { href: '/dashboard/settings', label: 'Settings', icon: 'Settings' as const };
 
 export function DashboardMobileNav() {
   return (
@@ -40,21 +51,24 @@ export function DashboardMobileNav() {
             <Icons.logo className="h-5 w-5 transition-all group-hover:scale-110" />
             <span className="sr-only">RallyStream</span>
           </Link>
-          {navLinks.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={label}
-              href={href}
-              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          ))}
+          {navLinks.map(({ href, label, icon }) => {
+            const Icon = navIcons[icon];
+            return (
+              <Link
+                key={label}
+                href={href}
+                className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+              >
+                <Icon className="h-5 w-5" />
+                {label}
+              </Link>
+            );
+          })}
           <Link
             href={settingsLink.href}
             className="mt-auto flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
           >
-            <settingsLink.icon className="h-5 w-5" />
+            <Settings className="h-5 w-5" />
             {settingsLink.label}
           </Link>
         </nav>

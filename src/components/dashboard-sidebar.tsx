@@ -1,15 +1,14 @@
-import { Home, Calendar, ShoppingBag, Users, Settings } from 'lucide-react';
 import { SidebarNav } from './sidebar-nav';
 
 const navItems = [
-  { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/dashboard/events', icon: Calendar, label: 'Events' },
-  { href: '/dashboard/marketplace', icon: ShoppingBag, label: 'Marketplace' },
-  { href: '/dashboard/community', icon: Users, label: 'Community' },
+  { href: '/dashboard', icon: 'Home' as const, label: 'Dashboard' },
+  { href: '/dashboard/events', icon: 'Calendar' as const, label: 'Events' },
+  { href: '/dashboard/marketplace', icon: 'ShoppingBag' as const, label: 'Marketplace' },
+  { href: '/dashboard/community', icon: 'Users' as const, label: 'Community' },
 ];
 
 const bottomNavItems = [
-  { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
+  { href: '/dashboard/settings', icon: 'Settings' as const, label: 'Settings' },
 ];
 
 export default function DashboardSidebar() {
