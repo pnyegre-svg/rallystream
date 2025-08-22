@@ -47,3 +47,16 @@ export async function applyPenalty(input: PenaltyInput) {
     throw new Error('Could not save penalty to Firestore.');
   }
 }
+
+
+/**
+ * Gets the current ETag-like hash for a given leaderboard.
+ */
+export async function getLeaderboardHash(eventId: string, stageId: string): Promise<string | null> {
+    if (!eventId || !stageId) {
+        throw new Error("Missing eventId or stageId");
+    }
+    const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
+    if (!snap.exists) return null;
+    return (snap.data()?.hash as string) ?? null;
+}

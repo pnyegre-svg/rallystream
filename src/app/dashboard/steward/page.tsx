@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -15,8 +15,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { applyPenalty } from './actions';
-import { Gavel, ShieldAlert } from 'lucide-react';
+import { applyPenalty, getLeaderboardHash } from './actions';
+import { Gavel, ShieldAlert, Loader2 } from 'lucide-react';
 import {
   Form,
   FormControl,
@@ -41,8 +41,11 @@ const penaltySchema = z.object({
 
 type PenaltyFormValues = z.infer<typeof penaltySchema>;
 
+type SubmissionStatus = 'idle' | 'submitting' | 'polling' | 'success' | 'timeout';
+
 export default function StewardPage() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>('idle');
+  const [initialHash, setInitialHash] = useState<string | null>(null);
   const { toast } = useToast();
 
   const form = useForm<PenaltyFormValues>({
@@ -57,14 +60,17 @@ export default function StewardPage() {
   });
 
   const onSubmit = async (values: PenaltyFormValues) => {
-    setIsSubmitting(true);
+    setSubmissionStatus('submitting');
     try {
-      const result = await applyPenalty(values);
+      const currentHash = await getLeaderboardHash(values.eventId, values.stageId);
+      setInitialHash(currentHash);
+      
+      await applyPenalty(values);
       toast({
-        title: 'Penalty Applied',
-        description: `Successfully applied a ${values.penaltySeconds}s penalty to Bib #${values.bib}.`,
+        title: 'Applying Penalty...',
+        description: `Submitting penalty for Bib #${values.bib}. Waiting for confirmation...`,
       });
-      form.reset({ ...form.getValues(), bib: '' }); // Clear bib field
+      setSubmissionStatus('polling');
     } catch (error) {
       console.error('Failed to apply penalty:', error);
       toast({
@@ -72,8 +78,60 @@ export default function StewardPage() {
         title: 'Error',
         description: 'Failed to apply penalty. Please try again.',
       });
-    } finally {
-      setIsSubmitting(false);
+      setSubmissionStatus('idle');
+    }
+  };
+
+  useEffect(() => {
+    if (submissionStatus !== 'polling') return;
+
+    const { eventId, stageId } = form.getValues();
+    const interval = setInterval(async () => {
+      const newHash = await getLeaderboardHash(eventId, stageId);
+      if (newHash && newHash !== initialHash) {
+        setSubmissionStatus('success');
+      }
+    }, 1000);
+
+    const timeout = setTimeout(() => {
+      if (submissionStatus === 'polling') {
+        setSubmissionStatus('timeout');
+      }
+    }, 8000); // 8-second timeout
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [submissionStatus, initialHash, form]);
+
+  useEffect(() => {
+    if (submissionStatus === 'success') {
+      toast({
+        title: 'Penalty Applied Successfully',
+        description: 'The leaderboard has been updated.',
+      });
+      form.reset({ ...form.getValues(), bib: '' });
+      setSubmissionStatus('idle');
+    } else if (submissionStatus === 'timeout') {
+      toast({
+        variant: 'destructive',
+        title: 'Confirmation Timeout',
+        description: 'Leaderboard update was not confirmed within 8 seconds. It may still be processing.',
+      });
+      setSubmissionStatus('idle');
+    }
+  }, [submissionStatus, form, toast]);
+
+  const isSubmitting = submissionStatus === 'submitting' || submissionStatus === 'polling';
+  const buttonText = () => {
+    switch (submissionStatus) {
+      case 'submitting':
+        return 'Submitting...';
+      case 'polling':
+        return 'Confirming...';
+      default:
+        return 'Apply Penalty';
     }
   };
 
@@ -110,7 +168,7 @@ export default function StewardPage() {
                       <FormItem>
                         <FormLabel>Event ID</FormLabel>
                         <FormControl>
-                          <Input {...field} />
+                          <Input {...field} disabled={isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -123,7 +181,7 @@ export default function StewardPage() {
                       <FormItem>
                         <FormLabel>Stage ID</FormLabel>
                         <FormControl>
-                          <Input {...field} />
+                          <Input {...field} disabled={isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -136,7 +194,7 @@ export default function StewardPage() {
                       <FormItem>
                         <FormLabel>Bib Number</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., 42" {...field} />
+                          <Input placeholder="e.g., 42" {...field} disabled={isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -149,7 +207,7 @@ export default function StewardPage() {
                       <FormItem>
                         <FormLabel>Penalty (seconds)</FormLabel>
                         <FormControl>
-                          <Input type="number" {...field} />
+                          <Input type="number" {...field} disabled={isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -162,7 +220,7 @@ export default function StewardPage() {
                       <FormItem>
                         <FormLabel>Reason</FormLabel>
                         <FormControl>
-                          <Input {...field} />
+                          <Input {...field} disabled={isSubmitting} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -173,7 +231,8 @@ export default function StewardPage() {
                     className="w-full"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Applying...' : 'Apply Penalty'}
+                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {buttonText()}
                   </Button>
                 </form>
               </Form>
