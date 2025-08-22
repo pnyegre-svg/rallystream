@@ -14,10 +14,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { applyPenalty } from './actions';
-import { Gavel } from 'lucide-react';
+import { Gavel, ShieldAlert } from 'lucide-react';
 import {
   Form,
   FormControl,
@@ -26,6 +25,8 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const penaltySchema = z.object({
   eventId: z.string().min(1, 'Event ID is required.'),
@@ -84,82 +85,115 @@ export default function StewardPage() {
             <Gavel /> Steward Console
           </CardTitle>
           <CardDescription>
-            Apply penalties or time adjustments to competitors.
+            Apply penalties and resolve timing conflicts.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="eventId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Event ID</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="stageId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Stage ID</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="bib"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Bib Number</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., 42" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="penaltySeconds"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Penalty (seconds)</FormLabel>
-                    <FormControl>
-                      <Input type="number" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="reason"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Reason</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? 'Applying...' : 'Apply Penalty'}
-              </Button>
-            </form>
-          </Form>
+          <Tabs defaultValue="penalties">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="penalties">Penalties</TabsTrigger>
+              <TabsTrigger value="conflicts">Conflicts</TabsTrigger>
+            </TabsList>
+            <TabsContent value="penalties">
+              <p className="mb-4 text-sm text-muted-foreground">
+                Manually apply a time penalty or adjustment to a competitor.
+              </p>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-6"
+                >
+                  <FormField
+                    control={form.control}
+                    name="eventId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Event ID</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="stageId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Stage ID</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="bib"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Bib Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., 42" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="penaltySeconds"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Penalty (seconds)</FormLabel>
+                        <FormControl>
+                          <Input type="number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="reason"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reason</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? 'Applying...' : 'Apply Penalty'}
+                  </Button>
+                </form>
+              </Form>
+            </TabsContent>
+            <TabsContent value="conflicts">
+              <Alert>
+                <ShieldAlert className="h-4 w-4" />
+                <AlertTitle>Conflict Resolution</AlertTitle>
+                <AlertDescription>
+                  When a timekeeping device submits a record that conflicts with
+                  an existing one, it will appear here. You can then choose to
+                  keep the original, accept the new one, or manually apply a
+                  correction.
+                </AlertDescription>
+              </Alert>
+              <div className="mt-4 text-center text-sm text-muted-foreground">
+                No active conflicts.
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>
