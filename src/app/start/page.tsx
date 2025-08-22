@@ -74,7 +74,7 @@ export default function StartPage() {
                                 <Card className="flex w-full flex-col transition-all group-hover:border-primary group-hover:shadow-lg group-hover:-translate-y-1">
                                     <CardHeader className="flex-row items-center justify-between gap-4">
                                         <div className="flex items-center gap-4">
-                                            <div className="rounded-full border bg-muted p-2">
+                                            <div className="rounded-full border bg-muted p-2 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                                                 <Icon className="h-6 w-6 text-primary" />
                                             </div>
                                             <CardTitle>{role.name}</CardTitle>
