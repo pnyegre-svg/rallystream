@@ -31,7 +31,7 @@ const roles = [
     {
         name: 'Organizer',
         description: 'Set up events, manage entries, and oversee the rally.',
-        href: '/dashboard/ops?mode=organizer',
+        href: '/competitors/me',
         icon: Settings,
     },
     {
