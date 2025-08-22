@@ -39,3 +39,27 @@ The error budget is calculated for a rolling 30-day window during active events.
 
 - **43 minutes of unavailability / month for SLO-C.**
 - Exceeding this budget will trigger a **feature freeze** until reliability targets are met for 7 consecutive days.
+
+### Service Level Indicators (SLIs)
+
+To measure our SLOs, we will track the following SLIs:
+
+-   **SLI-A (Submission → Fan Latency)**: `t_fan_visible - t_server_received` (histogram).
+-   **SLI-B (Penalty → Fan Latency)**: `t_fan_visible - t_penalty_committed` (histogram).
+-   **SLI-C (Availability)**: Uptime of critical endpoints (success ratio) and data freshness (freshness probe success ratio).
+
+### Trace & Correlation Fields
+
+To enable effective monitoring and debugging, the following fields must be propagated through the system for every event:
+
+-   **Context**: `traceId`, `spanId`, `eventId`, `stageId`, `carId` (if applicable).
+-   **Correlation ID**: A unique ID that tracks a causal event end-to-end.
+    -   For submissions: `${eventId}:${stageId}:${deviceId}:${localMonotonicTs}`
+    -   For penalties/adjustments: A unique UUID (e.g., UUIDv4).
+    -   This ID should be visible in the client UI (e.g., timekeeper console) to allow ops to quickly find a specific event in logs.
+-   **System**: `ingestNode`, `recomputeNode` (to identify which server/function instance processed the data).
+-   **Timestamps**:
+    -   `t_client_sent`
+    -   `t_server_received`
+    -   `t_projection_written`
+    -   `t_cdn_edge_served`
