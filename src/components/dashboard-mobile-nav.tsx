@@ -47,7 +47,7 @@ export function DashboardMobileNav() {
           >
             <Icons.logo className="h-5 w-5 transition-all group-hover:scale-110" />
             <span className="sr-only">RallyStream</span>
-          </L'ink>
+          </Link>
           {navLinks.map(({ href, label, icon: Icon }) => (
               <Link
                 key={label}
