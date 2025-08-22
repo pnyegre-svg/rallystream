@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Calendar, ShoppingBag, Users, Settings } from 'lucide-react';
+import { Home, Calendar, ShoppingBag, Users, Settings, Wrench } from 'lucide-react';
 
 import {
   Tooltip,
@@ -19,6 +20,7 @@ const navIcons = {
   ShoppingBag,
   Users,
   Settings,
+  Wrench
 } as const;
 
 type NavIconName = keyof typeof navIcons;
