@@ -98,7 +98,7 @@ export default function HomePage() {
 
           <section
             aria-labelledby="roles-title"
-            className="space-y-6 py-8 md:py-12 lg:py-16"
+            className="flex flex-col items-center space-y-6 py-8 md:py-12 lg:py-16"
           >
             <div className="mx-auto flex max-w-5xl flex-col items-center space-y-4 text-center">
               <h2
