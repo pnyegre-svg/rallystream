@@ -21,6 +21,8 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import * as admin from 'firebase-admin';
 import type { Entry } from './types';
+import { TimeSubmissionSchema } from './types';
+
 
 if (!admin.apps.length) admin.initializeApp();
 const db = getFirestore();
@@ -29,21 +31,7 @@ const db = getFirestore();
  * Represents a raw time entry recorded for a competitor on a stage.
  * The `immutable` flag is a security rule convention to prevent modification.
  */
-type TimeRow = {
-  // New secure contract fields
-  eventId: string;
-  stageId: string;
-  carId: string;
-  control: 'start' | 'inter' | 'finish' | 'stop';
-  valueMs: number;
-  correlationId: string;
-  submittedBy: string;
-
-  // Legacy fields for simplicity in this implementation
-  bib: string;
-  type: 'start' | 'finish';
-  ms?: number;
-};
+type TimeRow = Zod.infer<typeof TimeSubmissionSchema>;
 
 
 // This threshold can be configured later, e.g., via Remote Config
@@ -56,23 +44,21 @@ const RANKING_CHANGE_ALERT_THRESHOLD = 2;
  * @param timeData The data of the time document.
  */
 async function createAuditLog(
-  eventId: string,
-  timeId: string,
-  timeData: TimeRow
+  action: 'TIME_PROCESSED' | 'TIME_SUBMISSION_CONFLICT',
+  path: string,
+  logData: Record<string, any>
 ) {
   try {
     await db.collection('audit').add({
-      actorUid: timeData.submittedBy || 'system',
-      eventId: eventId,
-      path: `events/${eventId}/times/${timeId}`,
-      action: 'TIME_PROCESSED',
-      after: timeData,
+      ...logData,
+      action,
+      path,
       ts: FieldValue.serverTimestamp(),
     });
   } catch (error) {
     logger.error('Failed to write to audit log', {
-      eventId,
-      timeId,
+      action,
+      path,
       error,
     });
   }
@@ -211,7 +197,11 @@ export const recomputeLeaderboard = onDocumentCreated(
     }
     
     // **Audit Trail**: Log every processed time entry.
-    await createAuditLog(eventId, timeId, time);
+    await createAuditLog('TIME_PROCESSED', event.data!.ref.path, {
+        actorUid: time.submittedBy || 'system',
+        eventId: eventId,
+        after: time,
+      });
     
     // **Alerting Logic Placeholder for Start/Finish**
     if (time.type === 'start' || time.type === 'finish') {
@@ -250,7 +240,7 @@ export const getLeaderboard = onRequest(
     const stageId = String(req.query.stageId ?? '');
     if (!eventId || !stageId) return res.status(400).json({ error: 'Missing params' });
     const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
-    if (!snap.exists) return res.status(4_04).json({ error: 'Not found' });
+    if (!snap.exists) return res.status(404).json({ error: 'Not found' });
     
     res.set('Cache-Control', 'public, max-age=5, s-maxage=30');
     return res.json(snap.data());

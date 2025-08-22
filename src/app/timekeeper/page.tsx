@@ -36,17 +36,39 @@ export default function TimekeeperPage() {
 
     setIsSubmitting(true);
     try {
-      await saveTime({
+      const result = await saveTime({
         eventId,
         stageId,
         bib,
         type,
+        // In a real PWA, these would be more robust.
+        deviceId: 'web-kiosk-v1', 
+        localMonotonicMs: Date.now(),
       });
-      toast({
-        title: 'Time Recorded',
-        description: `Bib #${bib} ${type} time saved successfully.`,
-      });
-      setBib(''); // Clear bib after successful submission
+
+      if (result.success) {
+        if (result.status === 'DUPLICATE-ACK') {
+           toast({
+            title: 'Already Recorded',
+            description: `Time for Bib #${bib} was already saved.`,
+          });
+        } else {
+           toast({
+            title: 'Time Recorded',
+            description: `Bib #${bib} ${type} time saved successfully.`,
+          });
+        }
+        setBib(''); // Clear bib after successful submission
+      } else {
+         if (result.status === 'CONFLICT') {
+             toast({
+              variant: 'destructive',
+              title: 'Submission Conflict',
+              description: 'A different time was already recorded for this action. Steward review required.',
+            });
+         }
+      }
+
     } catch (error) {
       console.error('Failed to save time:', error);
       toast({
