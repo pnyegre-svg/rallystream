@@ -2,18 +2,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, BarChart, Car, Gavel, Heart, Settings } from 'lucide-react';
-import type { Metadata } from 'next';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { BarChart, Car, Gavel, Heart, Settings, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-
-// Note: Metadata export is not used in a client component, but good practice for potential future conversion
-// export const metadata: Metadata = {
-//     title: 'Get Started | RallyStream',
-//     description: 'Choose your role and get started with RallyStream.',
-// };
 
 const roles = [
     {
@@ -50,8 +45,21 @@ const roles = [
 
 
 export default function StartPage() {
+    const [selectedRole, setSelectedRole] = useState<string | null>(null);
+    const router = useRouter();
+
+    const handleContinue = () => {
+        const role = roles.find(r => r.name === selectedRole);
+        if (role) {
+            router.push(role.href);
+        }
+    };
+    
+    const selectedRoleData = roles.find(r => r.name === selectedRole);
+    const Icon = selectedRoleData?.icon;
+
     return (
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-screen flex-col gradient-background">
             <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container flex h-14 max-w-screen-2xl items-center justify-between">
                 <Link href="/" className="mr-6 flex items-center space-x-2">
@@ -61,34 +69,47 @@ export default function StartPage() {
                 </div>
             </header>
             <main className="flex flex-1 flex-col items-center justify-center p-4">
-                 <section id="roles" className="w-full max-w-4xl space-y-8">
-                    <div className="text-center">
-                        <h1 className="text-3xl font-bold tracking-tight">How will you use RallyStream?</h1>
-                        <p className="text-muted-foreground">Select your primary role. You can request additional roles later.</p>
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-4">
-                        {roles.map((role) => {
-                            const Icon = role.icon;
-                            return (
-                                <Link href={role.href} key={role.name} className="group flex w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.33%-1rem)]">
-                                <Card className="flex w-full flex-col transition-all group-hover:border-primary group-hover:shadow-lg group-hover:-translate-y-1">
-                                    <CardHeader className="flex-row items-center justify-between gap-4">
-                                        <div className="flex items-center gap-4">
-                                            <div className="rounded-full border bg-muted p-2 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                                                <Icon className="h-6 w-6 text-primary" />
-                                            </div>
-                                            <CardTitle>{role.name}</CardTitle>
-                                        </div>
-                                        <ArrowRight className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                                    </CardHeader>
-                                    <CardContent className="flex-1">
-                                        <CardDescription>{role.description}</CardDescription>
-                                    </CardContent>
-                                </Card>
-                                </Link>
-                            )
-                        })}
-                    </div>
+                 <section className="w-full max-w-md">
+                    <Card className="shadow-2xl shadow-primary/10">
+                        <CardHeader className="text-center">
+                            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+                               {Icon ? <Icon className="h-8 w-8" /> : <Settings className="h-8 w-8" />}
+                            </div>
+                            <CardTitle className="text-3xl font-bold tracking-tight">Choose Your Role</CardTitle>
+                            <CardDescription className="text-base">How will you use RallyStream? This helps us tailor your experience.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <Select onValueChange={setSelectedRole} value={selectedRole ?? ''}>
+                                <SelectTrigger className="h-12 text-base">
+                                    <SelectValue placeholder="Select your primary role..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map((role) => {
+                                        const RoleIcon = role.icon;
+                                        return (
+                                            <SelectItem key={role.name} value={role.name}>
+                                                <div className="flex items-center gap-3">
+                                                    <RoleIcon className="h-5 w-5 text-muted-foreground" />
+                                                    <div>
+                                                        <p className="font-semibold">{role.name}</p>
+                                                        <p className="text-xs text-muted-foreground">{role.description}</p>
+                                                    </div>
+                                                </div>
+                                            </SelectItem>
+                                        )
+                                    })}
+                                </SelectContent>
+                            </Select>
+                            <Button 
+                                onClick={handleContinue} 
+                                disabled={!selectedRole}
+                                className="w-full h-12 text-lg"
+                                size="lg"
+                            >
+                                Continue <ArrowRight className="ml-2 h-5 w-5" />
+                            </Button>
+                        </CardContent>
+                    </Card>
                  </section>
             </main>
         </div>
