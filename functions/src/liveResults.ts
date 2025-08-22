@@ -78,10 +78,10 @@ export async function computeStageLeaderboard(eventId: string, stageId: string) 
     .get();
 
   // Aggregate start and finish times for each bib number.
-  const byBib = new Map<string, { start?: number; finish?: number; penalties: number }>();
+  const byBib = new Map<string, { start?: number; finish?: number; penaltiesMs: number }>();
   timesSnap.forEach((d) => {
     const t = d.data() as TimeRow;
-    const rec = byBib.get(t.bib) ?? { penalties: 0 };
+    const rec = byBib.get(t.bib) ?? { penaltiesMs: 0 };
     if (t.type === 'start' && t.ms != null) rec.start = t.ms;
     if (t.type === 'finish' && t.ms != null) rec.finish = t.ms;
     byBib.set(t.bib, rec);
@@ -89,7 +89,6 @@ export async function computeStageLeaderboard(eventId: string, stageId: string) 
   
   // Aggregate adjustments
   const adjustmentsSnap = await db.collection(`events/${eventId}/adjustments`)
-    .where('scope.type', '==', 'stage')
     .where('scope.stageId', '==', stageId)
     .get();
 
@@ -98,7 +97,7 @@ export async function computeStageLeaderboard(eventId: string, stageId: string) 
     const carId = adj.scope.carId;
     if (byBib.has(carId)) {
         const rec = byBib.get(carId)!;
-        rec.penalties = (rec.penalties ?? 0) + (adj.deltaMs ?? 0);
+        rec.penaltiesMs = (rec.penaltiesMs ?? 0) + (adj.deltaMs ?? 0);
         byBib.set(carId, rec);
     }
   });
@@ -108,9 +107,9 @@ export async function computeStageLeaderboard(eventId: string, stageId: string) 
   const entries: Entry[] = [];
   byBib.forEach((v, bib) => {
     if (v.start != null && v.finish != null) {
-      const rawTime = Math.max(0, v.finish - v.start);
-      const total = rawTime + v.penalties;
-      entries.push({ bib, totalMs: total, gapToLeadMs: 0, position: 0, delta: 0 });
+      const rawTimeMs = Math.max(0, v.finish - v.start);
+      const totalMs = rawTimeMs + v.penaltiesMs;
+      entries.push({ bib, totalMs, gapToLeadMs: 0, position: 0, delta: 0, penaltiesMs: v.penaltiesMs, rawTimeMs });
     }
   });
 

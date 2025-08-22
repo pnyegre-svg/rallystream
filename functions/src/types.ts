@@ -106,6 +106,8 @@ export type Entry = {
   driver?: string; // Denormalized for convenience
   vehicle?: string; // Denormalized for convenience
   totalMs: number;
+  penaltiesMs: number;
+  rawTimeMs: number;
   gapToLeadMs: number;
   position: number;
   delta: number; // Change in position since the last update
