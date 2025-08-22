@@ -14,7 +14,7 @@ const roles = [
     {
         name: 'Fan',
         description: 'Follow the action with live results, news, and community.',
-        href: '/dashboard',
+        href: '/competitors/me',
         icon: Heart,
     },
     {
@@ -32,13 +32,13 @@ const roles = [
     {
         name: 'Timekeeper',
         description: 'Capture start, intermediate, and finish times reliably.',
-        href: '/dashboard/ops?mode=timekeeper',
+        href: '/competitors/me',
         icon: BarChart,
     },
     {
         name: 'Steward',
         description: 'Resolve conflicts, apply penalties, and ensure fairness.',
-        href: '/dashboard/ops?mode=steward',
+        href: '/competitors/me',
         icon: Gavel,
     },
 ];
