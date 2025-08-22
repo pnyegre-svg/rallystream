@@ -188,12 +188,12 @@ export default function HomePage() {
             </p>
             <div className="flex gap-4">
               <Button asChild>
+                <Link href="/start">Get Started</Link>
+              </Button>
+              <Button variant="outline" asChild>
                 <Link href="/events/rally-finland-2024">
                   Follow Live <ChevronRight className="ml-2" />
                 </Link>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href="/start">Get Started</Link>
               </Button>
             </div>
           </div>
@@ -269,8 +269,8 @@ export default function HomePage() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="ml-[-50px]" />
-              <CarouselNext className="mr-[-50px]" />
+              <CarouselPrevious className="ml-[-75px]" />
+              <CarouselNext className="mr-[-75px]" />
             </Carousel>
           </div>
         </section>
