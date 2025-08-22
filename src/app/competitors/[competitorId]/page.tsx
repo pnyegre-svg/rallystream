@@ -1,6 +1,8 @@
 
 import type { Metadata } from 'next';
 import { Award, BarChart2, Car, MapPin, Shield, Trophy } from 'lucide-react';
+import { User, getAuth } from 'firebase/auth';
+import { auth as adminAuth } from '@/lib/firebase.server';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -20,17 +22,23 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { cookies } from 'next/headers';
+import { app } from '@/lib/firebase.client';
 
-// Mock data fetching function - in a real app, this would fetch from a database
+
 const getCompetitorData = async (competitorId: string) => {
+  const auth = getAuth(app);
+  const cookieStore = cookies();
+  const idToken = cookieStore.get('idToken')?.value
+  const user = idToken ? await adminAuth.verifyIdToken(idToken) : null;
   // If the ID is 'me', we show a generic user profile.
   // Otherwise, we show a sample profile (Kalle's).
-  if (competitorId === 'me') {
+  if (competitorId === 'me' && user) {
     return {
       id: 'me',
-      name: 'New User',
+      name: user.name || 'New User',
       country: 'N/A',
-      avatarUrl: 'https://placehold.co/128x128.png',
+      avatarUrl: user.picture || 'https://placehold.co/128x128.png',
       team: 'RallyStream Motorsport',
       vehicle: {
         make: 'Your Make',
