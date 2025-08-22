@@ -260,8 +260,8 @@ export default function HomePage() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="ml-[-50px]" />
-              <CarouselNext className="mr-[-50px]" />
+              <CarouselPrevious className="ml-12" />
+              <CarouselNext className="mr-12" />
             </Carousel>
           </div>
         </section>
