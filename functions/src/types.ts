@@ -56,6 +56,7 @@ export const PenaltyOrAdjustmentSchema = z.object({
 /**
  * Schema for a materialized stage result. This document aggregates all data
  * for a single car on a single stage, including their raw time and any
+
  * penalties or adjustments. It's the source for the final leaderboard.
  */
 export const StageResultSchema = z.object({
