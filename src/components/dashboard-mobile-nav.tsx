@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -46,7 +47,7 @@ export function DashboardMobileNav() {
           >
             <Icons.logo className="h-5 w-5 transition-all group-hover:scale-110" />
             <span className="sr-only">RallyStream</span>
-          </Link>
+          </L'ink>
           {navLinks.map(({ href, label, icon: Icon }) => (
               <Link
                 key={label}
