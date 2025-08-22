@@ -22,7 +22,6 @@ import { Icons } from './icons';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '/dashboard/ai-reels', icon: Bot, label: 'AI Reels' },
   { href: '#', icon: Calendar, label: 'Events' },
   { href: '#', icon: ShoppingBag, label: 'Marketplace' },
   { href: '#', icon: Users, label: 'Community' },

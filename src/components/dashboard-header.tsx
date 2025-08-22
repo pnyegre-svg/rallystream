@@ -65,13 +65,6 @@ export default function DashboardHeader() {
               Dashboard
             </Link>
             <Link
-              href="/dashboard/ai-reels"
-              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-            >
-              <Bot className="h-5 w-5" />
-              AI Reels
-            </Link>
-            <Link
               href="#"
               className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
             >
