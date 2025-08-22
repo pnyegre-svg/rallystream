@@ -66,11 +66,11 @@ export default function StartPage() {
                         <h1 className="text-3xl font-bold tracking-tight">How will you use RallyStream?</h1>
                         <p className="text-muted-foreground">Select your primary role. You can request additional roles later.</p>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="flex flex-wrap justify-center gap-4">
                         {roles.map((role) => {
                             const Icon = role.icon;
                             return (
-                                <Link href={role.href} key={role.name} className="flex">
+                                <Link href={role.href} key={role.name} className="flex md:w-[calc(50%-0.5rem)] lg:w-[calc(33.33%-1rem)]">
                                 <Card className="flex flex-1 flex-col transition-all hover:border-primary hover:shadow-lg">
                                     <CardHeader className="flex-row items-center gap-4">
                                         <div className="rounded-full border bg-muted p-2">
