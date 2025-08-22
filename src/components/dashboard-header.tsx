@@ -65,28 +65,28 @@ export default function DashboardHeader() {
               Dashboard
             </Link>
             <Link
-              href="#"
+              href="/dashboard/events"
               className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
             >
               <Calendar className="h-5 w-5" />
               Events
             </Link>
              <Link
-              href="#"
+              href="/dashboard/marketplace"
               className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
             >
               <ShoppingBag className="h-5 w-5" />
               Marketplace
             </Link>
             <Link
-              href="#"
+              href="/dashboard/community"
               className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
             >
               <Users className="h-5 w-5" />
               Community
             </Link>
             <Link
-              href="#"
+              href="/dashboard/settings"
               className="mt-auto flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
             >
               <Settings className="h-5 w-5" />

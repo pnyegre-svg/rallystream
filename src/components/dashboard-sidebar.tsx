@@ -22,9 +22,9 @@ import { Icons } from './icons';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
-  { href: '#', icon: Calendar, label: 'Events' },
-  { href: '#', icon: ShoppingBag, label: 'Marketplace' },
-  { href: '#', icon: Users, label: 'Community' },
+  { href: '/dashboard/events', icon: Calendar, label: 'Events' },
+  { href: '/dashboard/marketplace', icon: ShoppingBag, label: 'Marketplace' },
+  { href: '/dashboard/community', icon: Users, label: 'Community' },
 ];
 
 export default function DashboardSidebar() {
@@ -42,7 +42,7 @@ export default function DashboardSidebar() {
             <span className="sr-only">RallyStream</span>
           </Link>
           {navItems.map((item) => (
-            <Tooltip key={item.href}>
+            <Tooltip key={item.label}>
               <TooltipTrigger asChild>
                 <Link
                   href={item.href}
@@ -63,7 +63,7 @@ export default function DashboardSidebar() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Link
-                href="#"
+                href="/dashboard/settings"
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
               >
                 <Settings className="h-5 w-5" />
