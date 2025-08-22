@@ -1,58 +1,107 @@
 rules_version = '2';
 
-// To enable App Check enforcement, uncomment the line below after all legitimate clients have been updated.
-// service cloud.firestore {
+// Note: For App Check, you must enable enforcement in the Firebase Console.
+// These rules are a best-effort check, but console enforcement is required.
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper function to check for authenticated users with specific roles and App Check validation.
-    // In a real-world scenario, you would gradually roll out App Check and then uncomment the enforcement.
+
+    // --- Helper Functions ---
+
+    // Check if the user is authenticated.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the request is coming from an App Check-verified client.
+    // This is a proxy check; actual enforcement happens server-side.
+    function isAppChecked() {
+      // return request.app != null; // Use this when App Check SDK is integrated
+      return isAuthenticated() && request.auth.token.firebase.app_id != null;
+    }
+
+    // Check if the authenticated user has a specific role.
     function isRole(role) {
-      // return request.auth.token.role == role && request.app != null;
-      return request.auth.token.role == role;
-    }
-    function isOneOfRoles(roles) {
-      // return request.auth.token.role in roles && request.app != null;
-       return request.auth.token.role in roles;
+      return isAuthenticated() && request.auth.token.role == role;
     }
 
+    // Check if the authenticated user has any of the specified roles.
+    function isAnyRole(roles) {
+      return isAuthenticated() && request.auth.token.role in roles;
+    }
+    
+    // --- Publicly Readable Data ---
+
+    // Events: Public can read basic event details. Organizers/Admins can write.
     match /events/{eventId} {
-      allow read: if true;
-      allow write: if isOneOfRoles(['admin', 'organizer']);
+      allow read: if true; // Publicly readable
+      allow write: if isAnyRole(['admin', 'organizer']);
 
+      // Stages: Public can read stage info. Organizers/Admins can write.
       match /stages/{stageId} {
         allow read: if true;
-        allow write: if isOneOfRoles(['admin', 'organizer']);
-      }
+        allow write: if isAnyRole(['admin', 'organizer']);
 
-      match /feed/{postId} {
+        // Leaderboard: Publicly readable materialized view. No direct client writes.
+        match /leaderboard/{docId} {
+            allow read: if true;
+            allow write: if false; // Only backend can write
+        }
+        
+        // Stage Results: Internal data, not readable or writable by clients.
+        match /stageResults/{carId} {
+            allow read, write: if false; // Only backend can write
+        }
+        
+        // Time Submissions: Only authorized roles can write. No public read/update.
+        match /times/{submissionId} {
+            allow read, update, delete: if false;
+            allow create: if isAnyRole(['timekeeper', 'organizer', 'steward'])
+                           && request.resource.data.carId is string
+                           && request.resource.data.control in ['start', 'inter', 'finish', 'stop']
+                           && request.resource.data.valueMs is number
+                           && request.resource.data.submittedBy == request.auth.uid;
+        }
+      }
+      
+      // Entries: Publicly readable. Admins/Organizers can write.
+      match /entries/{carId} {
         allow read: if true;
-        allow create, update: if isOneOfRoles(['admin', 'organizer', 'media']);
-        allow delete: if isOneOfRoles(['admin', 'organizer']);
+        allow write: if isAnyRole(['admin', 'organizer']);
+      }
+      
+      // Penalties & Adjustments: Writable by stewards/organizers. No public read.
+      match /penalties/{penId} {
+        allow read: if false;
+        allow write: if isAnyRole(['steward', 'organizer', 'admin'])
+                      && request.resource.data.deltaMs is number
+                      && request.resource.data.scope.carId is string;
+      }
+      match /adjustments/{adjId} {
+        allow read: if false;
+        allow write: if isAnyRole(['steward', 'organizer', 'admin'])
+                      && request.resource.data.deltaMs is number
+                      && request.resource.data.scope.carId is string;
       }
 
-      match /times/{timeId} {
-        // Public read access for clients to see raw times if needed.
-        allow read: if true;
-        // Only authenticated timekeepers can create new, immutable time entries.
-        allow create: if isRole('timekeeper') && request.resource.data.immutable == true;
-        // Disallow updates and deletes to maintain a clear audit trail.
-        // Adjustments should be made via the 'penalties' or 'adjustments' collections.
-        allow update, delete: if false;
+      // Posts: Public can read approved posts. Authenticated users can create.
+      match /posts/{postId} {
+        allow read: if resource.data.approved == true;
+        allow create: if isAuthenticated();
+        allow update: if isAnyRole(['organizer', 'admin']); // Organizers can approve/pin
       }
+    }
 
-      match /leaderboards/{stageId} {
-        // Leaderboards are materialized views, written by Cloud Functions, read by everyone.
-        allow read: if true;
-        allow write: if false; // Only backend can write
-      }
-
-      // ** Future-proofing for Penalty/Adjustment engine **
-      // match /penalties/{penaltyId} {
-      //   allow read: if true;
-      //   allow create: if isOneOfRoles(['steward', 'admin']);
-      //   // Penalties should be versioned or immutable, disallowing direct updates.
-      //   allow update, delete: if false;
-      // }
+    // --- Backend-Only Collections ---
+    
+    // Audit logs are only writable by the backend. No client access.
+    match /audit/{auditId} {
+      allow read, write: if false;
+    }
+    
+    // Alert queue is only writable by the backend. No client access.
+    match /alertsQueue/{alertId} {
+        allow read, write: if false;
     }
   }
 }

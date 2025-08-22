@@ -1,10 +1,28 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
 service firebase.storage {
   match /b/{bucket}/o {
+    
+    // Helper function to check for authenticated user roles
+    function isAnyRole(roles) {
+      return request.auth != null && request.auth.token.role in roles;
+    }
+
+    match /media/events/{eventId} {
+    
+      // Public assets (e.g., sponsor logos, public photos) are readable by anyone.
+      match /public/{allPaths=**} {
+        allow read: if true;
+      }
+
+      // All other event media can only be written by organizers or stewards.
+      // Reading is implicitly denied to the public unless specified in a sub-match.
+      match /{allPaths=**} {
+        allow write: if isAnyRole(['organizer', 'steward', 'admin']);
+      }
+    }
+    
+    // Deny all other reads/writes by default
     match /{allPaths=**} {
       allow read, write: if false;
     }
