@@ -193,7 +193,7 @@ export default function HomePage() {
                 </Link>
               </Button>
               <Button variant="outline" asChild>
-                <Link href="/events">Browse All Events</Link>
+                <Link href="/start">Get Started</Link>
               </Button>
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function HomePage() {
                 align: 'start',
                 loop: true,
               }}
-              className="w-full"
+              className="w-full max-w-4xl mx-auto"
             >
               <CarouselContent>
                 {featuredEvents.map((event) => (
@@ -222,53 +222,55 @@ export default function HomePage() {
                     key={event.name}
                     className="md:basis-1/2 lg:basis-1/3"
                   >
-                    <Card>
-                      <CardHeader className="p-0">
-                        <div className="relative h-64 w-full">
-                          <Image
-                            src={event.image}
-                            alt={event.name}
-                            fill
-                            className="rounded-t-lg object-cover"
-                            data-ai-hint={event.aiHint}
-                          />
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-xl font-semibold">
-                            {event.name}
-                          </h3>
-                          <Badge
-                            variant={
-                              event.status === 'Live'
-                                ? 'destructive'
-                                : 'secondary'
-                            }
-                          >
-                            {event.status}
-                          </Badge>
-                        </div>
-                        <p className="mt-2 text-muted-foreground">
-                          {event.date}
-                        </p>
-                        <p className="text-muted-foreground">
-                          {event.location}
-                        </p>
-                        <Button asChild className="mt-4 w-full">
-                          <Link href={event.href}>
-                            {event.status === 'Recap'
-                              ? 'View Results'
-                              : 'Go to Event Hub'}
-                          </Link>
-                        </Button>
-                      </CardContent>
-                    </Card>
+                    <div className="p-1">
+                      <Card>
+                        <CardHeader className="p-0">
+                          <div className="relative h-64 w-full">
+                            <Image
+                              src={event.image}
+                              alt={event.name}
+                              fill
+                              className="rounded-t-lg object-cover"
+                              data-ai-hint={event.aiHint}
+                            />
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-xl font-semibold">
+                              {event.name}
+                            </h3>
+                            <Badge
+                              variant={
+                                event.status === 'Live'
+                                  ? 'destructive'
+                                  : 'secondary'
+                              }
+                            >
+                              {event.status}
+                            </Badge>
+                          </div>
+                          <p className="mt-2 text-muted-foreground">
+                            {event.date}
+                          </p>
+                          <p className="text-muted-foreground">
+                            {event.location}
+                          </p>
+                          <Button asChild className="mt-4 w-full">
+                            <Link href={event.href}>
+                              {event.status === 'Recap'
+                                ? 'View Results'
+                                : 'Go to Event Hub'}
+                            </Link>
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
+              <CarouselPrevious className="ml-[-50px]" />
+              <CarouselNext className="mr-[-50px]" />
             </Carousel>
           </div>
         </section>
