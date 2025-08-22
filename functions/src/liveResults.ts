@@ -208,6 +208,8 @@ export const getLeaderboard = onRequest(
     if (!eventId || !stageId) return res.status(400).json({ error: 'Missing params' });
     const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
     if (!snap.exists) return res.status(404).json({ error: 'Not found' });
+    
+    res.set('Cache-Control', 'public, max-age=5, s-maxage=30');
     return res.json(snap.data());
   }
 );

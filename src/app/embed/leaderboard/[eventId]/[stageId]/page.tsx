@@ -28,9 +28,9 @@ async function fetchLeaderboard(
   eventId: string,
   stageId: string
 ): Promise<{ entries: Entry[]; updatedAt?: any } | null> {
-  const base = process.env.NEXT_PUBLIC_FUNCTIONS_URL;
+  const base = process.env.NEXT_PUBLIC_FUNCTIONS_URL_EU_WEST3 || process.env.NEXT_PUBLIC_FUNCTIONS_URL;
   if (!base) {
-    console.error('NEXT_PUBLIC_FUNCTIONS_URL is not set');
+    console.error('Functions URL is not set');
     return null;
   }
   try {

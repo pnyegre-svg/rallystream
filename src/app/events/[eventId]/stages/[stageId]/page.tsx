@@ -9,9 +9,9 @@ type Entry = {
 };
 
 async function fetchLeaderboard(eventId: string, stageId: string): Promise<{ entries: Entry[]; updatedAt?: any } | null> {
-  const base = process.env.NEXT_PUBLIC_FUNCTIONS_URL;
+  const base = process.env.NEXT_PUBLIC_FUNCTIONS_URL_EU_WEST3 || process.env.NEXT_PUBLIC_FUNCTIONS_URL;
   if (!base) {
-    console.error("NEXT_PUBLIC_FUNCTIONS_URL is not set");
+    console.error("Functions URL is not set");
     return null;
   }
   try {
@@ -61,6 +61,13 @@ export default async function Page({ params }: { params: { eventId: string; stag
                 </td>
               </tr>
             ))}
+             {entries.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                    Waiting for data...
+                    </TableCell>
+                </TableRow>
+             )}
           </tbody>
         </table>
       </div>
@@ -70,3 +77,6 @@ export default async function Page({ params }: { params: { eventId: string; stag
     </div>
   );
 }
+
+// Add TableRow and TableCell to the import statement at the top
+import { TableRow, TableCell } from '@/components/ui/table';
