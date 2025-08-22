@@ -7,8 +7,9 @@ import { useRouter } from 'next/navigation';
 import {
   ChevronRight,
 } from 'lucide-react';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, AuthError } from 'firebase/auth';
 import { auth } from '@/lib/firebase.client';
+import { useToast } from '@/hooks/use-toast';
 
 
 import { Badge } from '@/components/ui/badge';
@@ -79,6 +80,7 @@ const featuredEvents = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -86,8 +88,21 @@ export default function HomePage() {
       await signInWithPopup(auth, provider);
       router.push('/start');
     } catch (error) {
-      console.error("Error signing in with Google: ", error);
-      // Optionally, show a toast notification to the user
+      const authError = error as AuthError;
+      if (authError.code === 'auth/popup-closed-by-user' || authError.code === 'auth/cancelled-popup-request') {
+        toast({
+          title: 'Sign-in Cancelled',
+          description: 'You closed the sign-in window before completing the process.',
+          variant: 'default',
+        });
+      } else {
+        console.error("Error signing in with Google: ", error);
+        toast({
+          title: 'Sign-in Error',
+          description: 'An unexpected error occurred during sign-in. Please try again.',
+          variant: 'destructive',
+        });
+      }
     }
   };
 
