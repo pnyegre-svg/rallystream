@@ -6,7 +6,7 @@ import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   "projectId": "rallystream",
-  "appId": "1:568501337908:web:1139904ef503fbb1742f61",
+  "appId": "1:568501337908:web:59b1d8f98e0292dc742f61",
   "storageBucket": "rallystream.firebasestorage.app",
   "apiKey": "AIzaSyD2TiMwphrGwOTOcq_wXoJH8RPvUPge-d8",
   "authDomain": "rallystream.firebaseapp.com",

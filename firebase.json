@@ -1,3 +1,4 @@
+
 {
   "firestore": {
     "database": "(default)",
@@ -41,16 +42,8 @@
     ],
     "rewrites": [
       {
-        "source": "/__/*",
-        "destination": "/__/auth/handler"
-      },
-      {
-        "source": "/widget/**",
-        "destination": "/widget/index.html"
-      },
-      {
         "source": "**",
-        "destination": "/index.html"
+        "apphosting": "rallystream-prod"
       }
     ],
     "headers": [
