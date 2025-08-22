@@ -10,24 +10,28 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
+import { hashLeaderboard } from '@/lib/utils.server';
 
 export const dynamic = 'force-static';
 export const revalidate = 5;
 
-type Entry = {
-  bib: string;
-  driver?: string;
-  vehicle?: string;
-  totalMs: number;
-  gapToLeadMs: number;
-  position: number;
-  delta: number;
+type LeaderboardRow = {
+  pos: number;
+  carId: string;
+  timeMs: number;
+  gapMs: number;
 };
+
+type LeaderboardResponse = {
+  rows: LeaderboardRow[];
+  updatedAt?: string;
+};
+
 
 async function fetchLeaderboard(
   eventId: string,
   stageId: string
-): Promise<{ entries: Entry[]; updatedAt?: any } | null> {
+): Promise<LeaderboardResponse | null> {
   const base = process.env.NEXT_PUBLIC_FUNCTIONS_URL_EU_WEST3 || process.env.NEXT_PUBLIC_FUNCTIONS_URL;
   if (!base) {
     console.error('Functions URL is not set');
@@ -55,7 +59,7 @@ export default async function LeaderboardEmbedPage({
   params: { eventId: string; stageId: string };
 }) {
   const data = await fetchLeaderboard(params.eventId, params.stageId);
-  const entries = data?.entries ?? [];
+  const rows = data?.rows ?? [];
 
   return (
     <div className="p-2">
@@ -73,23 +77,23 @@ export default async function LeaderboardEmbedPage({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {entries.map((e) => (
-              <TableRow key={e.bib}>
+            {rows.map((row) => (
+              <TableRow key={row.carId}>
                 <TableCell className="px-2 py-1 font-medium">
-                  {e.position}
+                  {row.pos}
                 </TableCell>
-                <TableCell className="px-2 py-1">{e.bib}</TableCell>
+                <TableCell className="px-2 py-1">{row.carId}</TableCell>
                 <TableCell className="px-2 py-1">
-                  {(e.totalMs / 1000).toFixed(1)}s
+                  {(row.timeMs / 1000).toFixed(1)}s
                 </TableCell>
                 <TableCell className="px-2 py-1 text-right">
-                  {e.gapToLeadMs > 0
-                    ? `+${(e.gapToLeadMs / 1000).toFixed(1)}`
+                  {row.gapMs > 0
+                    ? `+${(row.gapMs / 1000).toFixed(1)}`
                     : '-'}
                 </TableCell>
               </TableRow>
             ))}
-             {entries.length === 0 && (
+             {rows.length === 0 && (
                 <TableRow>
                     <TableCell colSpan={4} className="h-24 text-center">
                     Waiting for data...

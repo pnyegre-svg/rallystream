@@ -22,6 +22,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import * as admin from 'firebase-admin';
 import type { Entry } from './types';
 import { TimeSubmissionSchema } from './types';
+import { hashLeaderboard } from './util';
 
 
 if (!admin.apps.length) admin.initializeApp();
@@ -237,11 +238,53 @@ export const getLeaderboard = onRequest(
   async (req, res) => {
     const eventId = String(req.query.eventId ?? '');
     const stageId = String(req.query.stageId ?? '');
-    if (!eventId || !stageId) return res.status(400).json({ error: 'Missing params' });
-    const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
-    if (!snap.exists) return res.status(404).json({ error: 'Not found' });
+    if (!eventId || !stageId) {
+      res.status(400).json({ error: 'Missing params' });
+      return;
+    }
     
+    const snap = await db.doc(`events/${eventId}/leaderboards/${stageId}`).get();
+    if (!snap.exists) {
+      res.status(404).json({ error: 'Not found' });
+      return;
+    }
+    
+    const data = snap.data()!;
+    const rows = (data.entries as Entry[] || []).map(e => ({
+        pos: e.position,
+        carId: e.bib,
+        timeMs: e.totalMs,
+        gapMs: e.gapToLeadMs,
+        penaltiesMs: e.penaltiesMs,
+        status: "ok", // Placeholder status
+    }));
+
+    const hash = hashLeaderboard(rows);
+
+    // Set caching headers
     res.set('Cache-Control', 'public, max-age=5, s-maxage=30');
-    return res.json(snap.data());
+    res.set('ETag', `"${hash}"`);
+    res.set('Access-Control-Allow-Origin', '*');
+
+    // Handle ETag match
+    if (req.get('if-none-match') === `"${hash}"`) {
+        res.status(304).send();
+        return;
+    }
+
+    const payload = {
+        eventId,
+        stageId,
+        updatedAt: data.updatedAt?.toDate().toISOString() || new Date().toISOString(),
+        hash,
+        rows,
+        topN: rows.length,
+        metadata: {
+            stageName: `Stage ${stageId}`, // Placeholder
+            distanceKm: 12.3, // Placeholder
+        },
+    };
+    
+    res.json(payload);
   }
 );
