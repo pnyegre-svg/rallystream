@@ -71,6 +71,7 @@ export const PenaltyOrAdjustmentSchema = z.object({
       signature: z.string().optional(),
     })
     .optional(),
+  correlationId: z.string().min(1).optional(),
 });
 
 /**

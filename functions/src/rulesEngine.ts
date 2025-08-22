@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview The Sporting Rules Engine for RallyStream.
  *
@@ -105,3 +106,4 @@ export const sportingRulesRegistry: SportingRule[] = [
   // - neutralizedSectionCreditRule
   // - superRallyPenaltyRule
 ];
+

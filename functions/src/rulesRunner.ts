@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Orchestrates the execution of the sporting rules engine.
  *
@@ -95,3 +96,4 @@ export const applySportingRules = functions
     logger.info(`Successfully applied ${adjustmentsToApply.size} adjustments.`);
     return { status: "success", applied: adjustmentsToApply.size };
   });
+
