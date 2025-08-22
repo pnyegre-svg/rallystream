@@ -137,7 +137,7 @@ async function computeStageLeaderboard(eventId: string, stageId: string) {
 export const recomputeLeaderboard = onDocumentCreated(
   {
     document: 'events/{eventId}/times/{timeId}',
-    region: 'europe-west1',
+    region: 'europe-west3',
   },
   async (event) => {
     const { eventId } = event.params as { eventId: string };
@@ -162,7 +162,7 @@ export const recomputeLeaderboard = onDocumentCreated(
  * This is used for initial page loads before the real-time listener attaches.
  */
 export const getLeaderboard = onRequest(
-  { region: 'europe-west1', cors: true },
+  { region: 'europe-west3', cors: true },
   async (req, res) => {
     const eventId = String(req.query.eventId ?? '');
     const stageId = String(req.query.stageId ?? '');
@@ -172,5 +172,3 @@ export const getLeaderboard = onRequest(
     return res.json(snap.data());
   }
 );
-
-    

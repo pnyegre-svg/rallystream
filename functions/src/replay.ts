@@ -54,7 +54,7 @@ function computeFrames(times: TimeRow[]) {
   return { frames, frameCount: frames.length };
 }
 
-export const getReplayFrames = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+export const getReplayFrames = onRequest({ region: "europe-west3", cors: true }, async (req, res) => {
   try {
     const eventId = String(req.query.eventId ?? "");
     const stageId = String(req.query.stageId ?? "");

@@ -1,69 +1,58 @@
 rules_version = '2';
 
+// To enable App Check enforcement, uncomment the line below after all legitimate clients have been updated.
+// service cloud.firestore {
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper function to check if App Check token is valid.
-    // This should be applied to all sensitive callable functions.
-    function isVerified() {
-      return request.app.appId != null;
+    // Helper function to check for authenticated users with specific roles and App Check validation.
+    // In a real-world scenario, you would gradually roll out App Check and then uncomment the enforcement.
+    function isRole(role) {
+      // return request.auth.token.role == role && request.app != null;
+      return request.auth.token.role == role;
+    }
+    function isOneOfRoles(roles) {
+      // return request.auth.token.role in roles && request.app != null;
+       return request.auth.token.role in roles;
     }
 
-    // Public read-only collections.
-    // Fan clients will primarily read from here.
     match /events/{eventId} {
       allow read: if true;
-      allow write: if false; // Events are created via trusted backend process only.
+      allow write: if isOneOfRoles(['admin', 'organizer']);
 
-      // Stages are considered public information.
       match /stages/{stageId} {
         allow read: if true;
-        allow write: if false;
+        allow write: if isOneOfRoles(['admin', 'organizer']);
       }
 
-      // The live feed is public, but posts can only be created via a trusted
-      // backend process (e.g., a callable function with role checks).
       match /feed/{postId} {
         allow read: if true;
-        allow create, update, delete: if false; // Managed by backend.
-      }
-      
-      // Leaderboards are materialized views computed by a Cloud Function.
-      // They are read-only for all clients to prevent tampering.
-      match /leaderboards/{stageId} {
-        allow read: if true;
-        allow write: if false; // Written by backend only.
+        allow create, update: if isOneOfRoles(['admin', 'organizer', 'media']);
+        allow delete: if isOneOfRoles(['admin', 'organizer']);
       }
 
-      // Time entries are the raw data source. They are write-only for authenticated
-      // timekeepers and immutable once written.
       match /times/{timeId} {
-        // Allow reads for auditing or admin purposes, but not for general clients.
-        // General clients should read from the materialized leaderboard.
-        allow read: if false; 
-        
-        // Allow creation only if the user is authenticated (e.g., a timekeeper).
-        // The `immutable` field must be set to true on creation.
-        allow create: if request.auth != null && request.resource.data.immutable == true;
-
-        // Disallow updates and deletes to ensure data integrity.
-        // Once a time is recorded, it cannot be changed. Penalties are added separately.
+        // Public read access for clients to see raw times if needed.
+        allow read: if true;
+        // Only authenticated timekeepers can create new, immutable time entries.
+        allow create: if isRole('timekeeper') && request.resource.data.immutable == true;
+        // Disallow updates and deletes to maintain a clear audit trail.
+        // Adjustments should be made via the 'penalties' or 'adjustments' collections.
         allow update, delete: if false;
       }
-      
-      // Penalties can only be added by a trusted backend with steward credentials.
-      match /penalties/{penaltyId} {
-        allow read: if true; // Public for transparency
-        allow write: if false; // Managed by backend/admin only
-      }
-    }
 
-    // A collection to store user-specific data, like their role or subscriptions.
-    match /users/{userId} {
-      // Users can read and write their own document.
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      match /leaderboards/{stageId} {
+        // Leaderboards are materialized views, written by Cloud Functions, read by everyone.
+        allow read: if true;
+        allow write: if false; // Only backend can write
+      }
+
+      // ** Future-proofing for Penalty/Adjustment engine **
+      // match /penalties/{penaltyId} {
+      //   allow read: if true;
+      //   allow create: if isOneOfRoles(['steward', 'admin']);
+      //   // Penalties should be versioned or immutable, disallowing direct updates.
+      //   allow update, delete: if false;
+      // }
     }
   }
 }
-
-    

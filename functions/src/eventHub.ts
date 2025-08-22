@@ -6,7 +6,7 @@ import * as logger from "firebase-functions/logger";
 if (!admin.apps.length) admin.initializeApp();
 const db = admin.firestore();
 
-export const getEventHub = onRequest({ region: "europe-west1", cors: true }, async (req, res) => {
+export const getEventHub = onRequest({ region: "europe-west3", cors: true }, async (req, res) => {
   try {
     const eventId = String(req.query.eventId ?? "");
     if (!eventId) return res.status(400).json({ error: "Missing eventId" });
