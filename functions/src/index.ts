@@ -19,9 +19,6 @@ setGlobalOptions({ region: "europe-west3" });
 
 // Export functions from their specific modules.
 export * from "./auth";
-export * from "./timewrite";
-export * from "./penalties";
-export * from "./leaderboard";
-export * from "./alerts";
-export * from "./http";
-export * from "./posts";
+export * from "./liveResults";
+export * from "./eventHub";
+export * from "./replay";
