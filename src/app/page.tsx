@@ -66,16 +66,21 @@ export default function HomePage() {
             <span className="font-bold">RallyStream</span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-             <Button variant="ghost">Sign In</Button>
-             <Button>Sign Up</Button>
+             <Button variant="ghost" asChild><Link href="/start">Sign In</Link></Button>
+             <Button asChild><Link href="/start">Sign Up</Link></Button>
           </div>
         </div>
       </header>
       <main className="flex-1 p-4 md:p-8">
          <div className="flex flex-col gap-4">
-            <header>
-                <h1 className="text-3xl font-bold tracking-tight">Live Dashboard</h1>
-                <p className="text-muted-foreground">Follow the rally in real-time.</p>
+            <header className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Live Dashboard</h1>
+                    <p className="text-muted-foreground">Follow the rally in real-time.</p>
+                </div>
+                <Button asChild>
+                    <Link href="/start">Get Started & Choose Your Role →</Link>
+                </Button>
             </header>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {/* Featured Event */}
