@@ -151,8 +151,16 @@ export async function computeStageLeaderboard(eventId: string, stageId: string) 
     // If a competitor's position changes significantly, log it.
     // In a full implementation, this would query for subscribed users and send a notification.
     if (Math.abs(e.delta) >= RANKING_CHANGE_ALERT_THRESHOLD) {
-      logger.info(`ALERT: Bib ${e.bib} position changed by ${e.delta} places to P${e.position}!`);
-      // e.g., sendAlertsForBib(e.bib, `P${e.position} (Δ${e.delta})`);
+      logger.info(`ALERT: Bib ${e.bib} position changed by ${e.delta} places to P${e.position}!`, {
+        alert: {
+          type: 'rank_jump',
+          bib: e.bib,
+          delta: e.delta,
+          position: e.position,
+        },
+        eventId,
+        stageId,
+      });
     }
   });
 
@@ -179,11 +187,19 @@ export const recomputeLeaderboard = onDocumentCreated(
     region: 'europe-west3',
   },
   async (event) => {
+    const start = performance.now();
     const { eventId, timeId } = event.params as { eventId: string; timeId: string };
     const time = event.data?.data() as TimeRow | undefined;
     
+    const logPayload = {
+        traceId: event.id, // Use event ID as a trace ID
+        eventId,
+        timeId,
+        stageId: time?.stageId,
+    };
+
     if (!time?.stageId) {
-      logger.warn('Time document missing stageId, skipping.', { eventId, timeId });
+      logger.warn('Time document missing stageId, skipping.', logPayload);
       return;
     }
     
@@ -192,13 +208,27 @@ export const recomputeLeaderboard = onDocumentCreated(
     
     // **Alerting Logic Placeholder for Start/Finish**
     if (time.type === 'start' || time.type === 'finish') {
-        logger.info(`ALERT: Bib ${time.bib} has ${time.type}ed stage ${time.stageId}.`);
-        // e.g., sendAlertsForBib(time.bib, `${time.type}ed stage ${time.stageId}`);
+        logger.info(`ALERT: Bib ${time.bib} has ${time.type}ed stage ${time.stageId}.`, {
+            alert: {
+                type: 'stage_status',
+                bib: time.bib,
+                status: time.type,
+            },
+            ...logPayload
+        });
     }
     
     // Asynchronously kick off the leaderboard computation.
     const count = await computeStageLeaderboard(eventId, time.stageId);
-    logger.log('Leaderboard updated', { eventId, stageId: time.stageId, count });
+    const latencyMs = performance.now() - start;
+
+    logger.log('Leaderboard updated successfully.', { 
+        ...logPayload,
+        metrics: {
+            latencyMs,
+            recomputedEntries: count,
+        }
+    });
   }
 );
 
