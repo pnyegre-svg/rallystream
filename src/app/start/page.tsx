@@ -50,8 +50,6 @@ const roles = [
 
 
 export default function StartPage() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-
     return (
         <div className="flex min-h-screen flex-col">
             <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -64,49 +62,30 @@ export default function StartPage() {
             </header>
             <main className="flex flex-1 flex-col items-center justify-center p-4">
                  <section id="roles" className="w-full max-w-4xl space-y-8">
-                    {isAuthenticated ? (
-                         <>
-                            <div className="text-center">
-                                <h1 className="text-3xl font-bold tracking-tight">How will you use RallyStream?</h1>
-                                <p className="text-muted-foreground">Select your primary role. You can request additional roles later.</p>
-                            </div>
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                {roles.map((role) => {
-                                    const Icon = role.icon;
-                                    return (
-                                        <Link href={role.href} key={role.name} className="flex">
-                                        <Card className="flex flex-1 flex-col transition-all hover:border-primary hover:shadow-lg">
-                                            <CardHeader className="flex-row items-center gap-4">
-                                                <div className="rounded-full border bg-muted p-2">
-                                                    <Icon className="h-6 w-6 text-primary" />
-                                                </div>
-                                                <CardTitle>{role.name}</CardTitle>
-                                            </CardHeader>
-                                            <CardContent className="flex-1">
-                                                <CardDescription>{role.description}</CardDescription>
-                                            </CardContent>
-                                        </Card>
-                                        </Link>
-                                    )
-                                })}
-                            </div>
-                        </>
-                    ) : (
-                        <div className="flex flex-col items-center gap-6 text-center">
-                             <Icons.logo className="h-12 w-12" />
-                             <h1 className="text-3xl font-bold tracking-tight">Welcome to RallyStream</h1>
-                             <p className="max-w-md text-muted-foreground">
-                                Sign in or create an account to manage events, track your performance, or get official access as a timekeeper or steward.
-                             </p>
-                             <Button size="lg" onClick={() => setIsAuthenticated(true)}>
-                                Sign In or Create Account
-                                <ArrowRight className="ml-2" />
-                            </Button>
-                            <Button variant="link" asChild>
-                                <Link href="/">Or browse events as a guest</Link>
-                            </Button>
-                        </div>
-                    )}
+                    <div className="text-center">
+                        <h1 className="text-3xl font-bold tracking-tight">How will you use RallyStream?</h1>
+                        <p className="text-muted-foreground">Select your primary role. You can request additional roles later.</p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        {roles.map((role) => {
+                            const Icon = role.icon;
+                            return (
+                                <Link href={role.href} key={role.name} className="flex">
+                                <Card className="flex flex-1 flex-col transition-all hover:border-primary hover:shadow-lg">
+                                    <CardHeader className="flex-row items-center gap-4">
+                                        <div className="rounded-full border bg-muted p-2">
+                                            <Icon className="h-6 w-6 text-primary" />
+                                        </div>
+                                        <CardTitle>{role.name}</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="flex-1">
+                                        <CardDescription>{role.description}</CardDescription>
+                                    </CardContent>
+                                </Card>
+                                </Link>
+                            )
+                        })}
+                    </div>
                  </section>
             </main>
         </div>
