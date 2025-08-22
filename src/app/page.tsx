@@ -56,7 +56,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main id="main" className="flex-1">
+      <main id="main" className="flex flex-1 items-center">
         <div className="container relative">
           {/* Hero */}
           <section
