@@ -1,25 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAuthed() { return request.auth != null; }
 
     match /events/{eventId} {
       allow read: if true;
 
       match /stages/{stageId} {
         allow read: if true;
-        allow write: if false; // organizer-only later
+        allow write: if false;
+      }
+
+      match /feed/{postId} {
+        allow read: if true;
+        allow create, update, delete: if false; // write via callable later
       }
 
       match /times/{timeId} {
         allow read: if true;
-        allow create: if isAuthed();
-        allow update, delete: if false; // append-only
+        allow create: if request.auth != null;
+        allow update, delete: if false;
       }
 
       match /leaderboards/{stageId} {
         allow read: if true;
-        allow write: if false; // written by Functions only
+        allow write: if false;
       }
     }
   }
