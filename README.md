@@ -32,3 +32,10 @@ This is measured against the following critical surfaces:
 1.  **Ingest Path**: The endpoint responsible for receiving time submissions (e.g., the `saveTime` server action).
 2.  **Read Path**: The public endpoint for fetching the leaderboard (e.g., `getLeaderboard` HTTP function or the underlying Firestore document read).
 3.  **Data Freshness**: For `≥ 99%` of checks during a live stage, the `leaderboard.updatedAt` timestamp must be less than 15 seconds old.
+
+### Error Budget
+
+The error budget is calculated for a rolling 30-day window during active events.
+
+- **43 minutes of unavailability / month for SLO-C.**
+- Exceeding this budget will trigger a **feature freeze** until reliability targets are met for 7 consecutive days.
