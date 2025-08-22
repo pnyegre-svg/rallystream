@@ -1,5 +1,7 @@
+
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Calendar,
   Flag,
@@ -8,9 +10,11 @@ import {
   Users,
   Video,
   Wrench,
+  ArrowRight,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -70,6 +74,23 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
   return (
     <DashboardPageContent role={role} roleInfo={roleInfo}>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Featured Event */}
+        <Card className="col-span-1 md:col-span-2 lg:col-span-4" aria-labelledby="featured-event-title">
+           <CardHeader>
+            <CardTitle id="featured-event-title">Featured Event: Rally Finland</CardTitle>
+            <CardDescription>
+              Jump into the action. View the full schedule, map, and live feed.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link href="/events/rally-finland-2024">
+                Go to Event Hub <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
         {/* Live Stream */}
         <Card className="col-span-1 md:col-span-2 lg:col-span-2" aria-labelledby="live-stream-title">
           <CardHeader className="flex flex-row items-center justify-between">
