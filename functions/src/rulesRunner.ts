@@ -13,6 +13,7 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import { sportingRulesRegistry } from "./rulesEngine";
 import { PenaltyOrAdjustmentSchema } from "./types";
+import { requireRole } from "./util";
 
 const db = admin.firestore();
 
@@ -30,7 +31,7 @@ export const applySportingRules = functions
   .region("europe-west3")
   .https.onCall(async (data, context) => {
     // Optional: Add role-based access control
-    // requireRole(context, ['admin', 'steward']);
+    requireRole(context, ['admin', 'steward']);
 
     const { eventId, stageId } = data;
 
