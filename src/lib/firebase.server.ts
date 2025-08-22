@@ -4,9 +4,9 @@ import * as admin from 'firebase-admin';
 
 if (!admin.apps.length) {
   try {
-    admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-    });
+    // When deployed to App Hosting, the GOOGLE_APPLICATION_CREDENTIALS
+    // environment variable is automatically set.
+    admin.initializeApp();
   } catch (e) {
     console.error('Firebase admin initialization error', e);
   }
