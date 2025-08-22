@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Users, User, UserCog, Timer, ArrowRight, Car, GanttChartSquare, Wrench, Shield, Briefcase } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,7 +63,7 @@ export default function HomePage() {
       </header>
 
       <main id="main" className="flex-1">
-        <div className="container relative py-8 md:py-12 lg:py-16">
+        
           <div className="grid items-start gap-12 lg:grid-cols-2">
             <section
               aria-labelledby="hero-title"
@@ -159,7 +160,7 @@ export default function HomePage() {
               </div>
             </section>
           </div>
-        </div>
+        
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
