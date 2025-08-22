@@ -1,3 +1,3 @@
-"use server";
+'use server';
 
-import "server-only";
+import 'server-only';

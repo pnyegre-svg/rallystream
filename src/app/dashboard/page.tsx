@@ -1,11 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import {
+  Calendar,
+  Flag,
+  ListOrdered,
+  Newspaper,
+  Users,
+  Video,
+  Wrench,
+} from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -13,67 +25,50 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import {
-  Video,
-  ListOrdered,
-  Calendar,
-  Newspaper,
-  Flag,
-  Wrench,
-  Users,
-} from "lucide-react";
-import Image from "next/image";
+} from '@/components/ui/table';
+import { DashboardPageContent } from '@/components/dashboard-page-content';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "Live Dashboard | RallyStream",
-  description: "Live results, streaming, and event information.",
+  title: 'Live Dashboard | RallyStream',
+  description: 'Live results, streaming, and event information.',
 };
 
 const leaderboardData = [
-  { pos: 1, name: "K. Rovanperä", car: "Toyota GR Yaris Rally1", time: "1:12:45.3" },
-  { pos: 2, name: "S. Ogier", car: "Toyota GR Yaris Rally1", time: "+0:12.1" },
-  { pos: 3, name: "T. Neuville", car: "Hyundai i20 N Rally1", time: "+0:25.7" },
-  { pos: 4, name: "O. Tänak", car: "Hyundai i20 N Rally1", time: "+0:45.2" },
-  { pos: 5, name: "E. Evans", car: "Toyota GR Yaris Rally1", time: "+1:02.0" },
+  { pos: 1, name: 'K. Rovanperä', car: 'Toyota GR Yaris Rally1', time: '1:12:45.3' },
+  { pos: 2, name: 'S. Ogier', car: 'Toyota GR Yaris Rally1', time: '+0:12.1' },
+  { pos: 3, name: 'T. Neuville', car: 'Hyundai i20 N Rally1', time: '+0:25.7' },
+  { pos: 4, name: 'O. Tänak', car: 'Hyundai i20 N Rally1', time: '+0:45.2' },
+  { pos: 5, name: 'E. Evans', car: 'Toyota GR Yaris Rally1', time: '+1:02.0' },
 ] as const;
 
 const scheduleData = [
-  { stage: "SS1", name: "Mountain Pass", time: "10:00", status: "Completed" },
-  { stage: "SS2", name: "Forest Sprint", time: "11:30", status: "Live" },
-  { stage: "SS3", name: "Lakeside", time: "14:00", status: "Upcoming" },
-  { stage: "SS4", name: "Night Stage", time: "19:00", status: "Upcoming" },
+  { stage: 'SS1', name: 'Mountain Pass', time: '10:00', status: 'Completed' },
+  { stage: 'SS2', name: 'Forest Sprint', time: '11:30', status: 'Live' },
+  { stage: 'SS3', name: 'Lakeside', time: '14:00', status: 'Upcoming' },
+  { stage: 'SS4', name: 'Night Stage', time: '19:00', status: 'Upcoming' },
 ] as const;
 
 const roleInfo = {
-  fan: { title: "Fan Dashboard", description: "Welcome! Follow the live action." },
-  competitor: { title: "Competitor Dashboard", description: "Good luck! Here is your live data." },
-  organizer: { title: "Organizer Dashboard", description: "Manage your event in real-time." },
-  timekeeper: { title: "Timekeeper Dashboard", description: "Log times with precision." },
-  default: { title: "Live Dashboard", description: "Follow the rally in real-time." },
+  fan: { title: 'Fan Dashboard', description: 'Welcome! Follow the live action.' },
+  competitor: { title: 'Competitor Dashboard', description: 'Good luck! Here is your live data.' },
+  organizer: { title: 'Organizer Dashboard', description: 'Manage your event in real-time.' },
+  timekeeper: { title: 'Timekeeper Dashboard', description: 'Log times with precision.' },
+  default: { title: 'Live Dashboard', description: 'Follow the rally in real-time.' },
 } as const;
 
-export default function DashboardPage({
-  searchParams,
-}: {
+interface DashboardPageProps {
   searchParams?: Record<string, string | string[] | undefined>;
-}) {
+}
+
+export default function DashboardPage({ searchParams }: DashboardPageProps) {
   const roleParam = searchParams?.role;
   const role =
-    (Array.isArray(roleParam) ? roleParam[0] : roleParam)?.toLowerCase() ?? "default";
-  const { title, description } =
-    (roleInfo as Record<string, (typeof roleInfo)["default"]>)[role] ?? roleInfo.default;
+    (Array.isArray(roleParam) ? roleParam[0] : roleParam)?.toLowerCase() ?? 'default';
 
   return (
-    <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-        <p className="text-muted-foreground">{description}</p>
-      </header>
-
+    <DashboardPageContent role={role} roleInfo={roleInfo}>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {/* Live Stream */}
         <Card className="col-span-1 md:col-span-2 lg:col-span-2" aria-labelledby="live-stream-title">
@@ -157,11 +152,11 @@ export default function DashboardPage({
                     <p className="text-sm text-muted-foreground">Start Time: {item.time}</p>
                     <Badge
                       variant={
-                        item.status === "Live"
-                          ? "destructive"
-                          : item.status === "Completed"
-                          ? "secondary"
-                          : "default"
+                        item.status === 'Live'
+                          ? 'destructive'
+                          : item.status === 'Completed'
+                          ? 'secondary'
+                          : 'default'
                       }
                     >
                       {item.status}
@@ -174,7 +169,7 @@ export default function DashboardPage({
         </Card>
 
         {/* Role-specific cards */}
-        {role === "competitor" && (
+        {role === 'competitor' && (
           <Card aria-labelledby="perf-title">
             <CardHeader>
               <div className="flex items-center gap-2">
@@ -190,7 +185,7 @@ export default function DashboardPage({
           </Card>
         )}
 
-        {role === "organizer" && (
+        {role === 'organizer' && (
           <Card aria-labelledby="reg-title">
             <CardHeader>
               <div className="flex items-center gap-2">
@@ -207,7 +202,7 @@ export default function DashboardPage({
           </Card>
         )}
 
-        {role === "timekeeper" && (
+        {role === 'timekeeper' && (
           <Card aria-labelledby="timing-title">
             <CardHeader>
               <div className="flex items-center gap-2">
@@ -266,6 +261,6 @@ export default function DashboardPage({
           </CardContent>
         </Card>
       </div>
-    </div>
+    </DashboardPageContent>
   );
 }
