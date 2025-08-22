@@ -47,6 +47,10 @@
       {
         "source": "/widget/**",
         "destination": "/widget/index.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
       }
     ],
     "headers": [
