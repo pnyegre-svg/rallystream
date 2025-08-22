@@ -12,6 +12,7 @@
  * - Recomputes a stage leaderboard when a new time is added.
  * - Stores the computed leaderboard in a separate document (`/events/{eventId}/leaderboards/{stageId}`).
  * - Includes placeholder logic for triggering alerts on significant ranking changes.
+ * - Creates an audit trail for every processed time entry.
  */
 
 import * as logger from 'firebase-functions/logger';
@@ -34,6 +35,8 @@ type TimeRow = {
   ms?: number;
   tsServer?: admin.firestore.Timestamp;
   immutable?: boolean;
+  source?: string;
+  submittedBy?: string;
 };
 
 /**
@@ -51,6 +54,35 @@ type Entry = {
 
 // This threshold can be configured later, e.g., via Remote Config
 const RANKING_CHANGE_ALERT_THRESHOLD = 2;
+
+/**
+ * Creates an audit log entry for a specific action.
+ * @param eventId The ID of the event being audited.
+ * @param timeId The ID of the time document that triggered the action.
+ * @param timeData The data of the time document.
+ */
+async function createAuditLog(
+  eventId: string,
+  timeId: string,
+  timeData: TimeRow
+) {
+  try {
+    await db.collection('audit').add({
+      actorUid: timeData.submittedBy || 'system',
+      eventId: eventId,
+      path: `events/${eventId}/times/${timeId}`,
+      action: 'TIME_PROCESSED',
+      after: timeData,
+      ts: FieldValue.serverTimestamp(),
+    });
+  } catch (error) {
+    logger.error('Failed to write to audit log', {
+      eventId,
+      timeId,
+      error,
+    });
+  }
+}
 
 /**
  * Computes the leaderboard for a given stage by aggregating all time entries.
@@ -141,12 +173,18 @@ export const recomputeLeaderboard = onDocumentCreated(
     region: 'europe-west3',
   },
   async (event) => {
-    const { eventId } = event.params as { eventId: string };
+    const { eventId, timeId } = event.params as { eventId: string; timeId: string };
     const time = event.data?.data() as TimeRow | undefined;
-    if (!time?.stageId) return;
-
+    
+    if (!time?.stageId) {
+      logger.warn('Time document missing stageId, skipping.', { eventId, timeId });
+      return;
+    }
+    
+    // **Audit Trail**: Log every processed time entry.
+    await createAuditLog(eventId, timeId, time);
+    
     // **Alerting Logic Placeholder for Start/Finish**
-    // This is a good place to trigger alerts for key moments in the race.
     if (time.type === 'start' || time.type === 'finish') {
         logger.info(`ALERT: Bib ${time.bib} has ${time.type}ed stage ${time.stageId}.`);
         // e.g., sendAlertsForBib(time.bib, `${time.type}ed stage ${time.stageId}`);
