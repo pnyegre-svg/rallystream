@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   GanttChartSquare,
   PanelLeft,
@@ -50,9 +50,31 @@ const settingsLink = {
 
 export function DashboardMobileNav() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = React.useState(false);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href);
+  const isActive = (href: string) => {
+    const isBasePath = pathname === href.split('?')[0];
+    if (!isBasePath) return false;
+    
+    // For links with query params, check if they match too
+    const linkParams = new URLSearchParams(href.split('?')[1] || '');
+    if (Array.from(linkParams.keys()).length > 0) {
+        let allParamsMatch = true;
+        for (const [key, value] of linkParams.entries()) {
+            if (searchParams.get(key) !== value) {
+                allParamsMatch = false;
+                break;
+            }
+        }
+        return allParamsMatch;
+    }
+    
+    return true;
+  };
+  
+  const isParentActive = (href: string) => pathname.startsWith(href);
+
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -78,7 +100,7 @@ export function DashboardMobileNav() {
                 <AccordionItem value={label} className="border-b-0">
                   <AccordionTrigger className={cn(
                     "flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground hover:no-underline",
-                     isActive(href) && "text-foreground"
+                     isParentActive(href) && "text-foreground"
                   )}>
                     <div className="flex items-center gap-4">
                       <Icon className="h-5 w-5" />
@@ -94,7 +116,7 @@ export function DashboardMobileNav() {
                         onClick={() => setIsOpen(false)}
                         className={cn(
                           'rounded-md px-2 py-1 text-muted-foreground hover:text-foreground',
-                          pathname + (location.search || '') === sub.href && 'bg-accent text-accent-foreground'
+                          isActive(sub.href) && 'bg-accent text-accent-foreground'
                         )}
                       >
                         {sub.label}
@@ -111,7 +133,7 @@ export function DashboardMobileNav() {
                 onClick={() => setIsOpen(false)}
                 className={cn(
                   'flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground',
-                  isActive(href) && 'text-foreground'
+                  isParentActive(href) && 'text-foreground'
                 )}
               >
                 <Icon className="h-5 w-5" />
@@ -124,7 +146,7 @@ export function DashboardMobileNav() {
             onClick={() => setIsOpen(false)}
             className={cn(
               'mt-auto flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground',
-              isActive(settingsLink.href) && 'text-foreground'
+              isParentActive(settingsLink.href) && 'text-foreground'
             )}
           >
             <Settings className="h-5 w-5" />
