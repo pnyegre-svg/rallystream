@@ -1,3 +1,4 @@
+
 import LiveTickerClient from '@/app/events/[eventId]/stages/[stageId]/LiveTickerClient';
 import {
   Table,
@@ -7,6 +8,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 export const dynamic = 'force-static';
 export const revalidate = 5;
@@ -97,6 +100,18 @@ export default async function LeaderboardEmbedPage({
         </Table>
       </div>
       <LiveTickerClient eventId={params.eventId} stageId={params.stageId} />
+      <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border bg-card p-2">
+        <div className="flex items-center gap-2">
+           <Image src="https://placehold.co/80x40.png" alt="Sponsor logo" width={80} height={40} className="rounded-md" data-ai-hint="company logo" />
+           <div>
+            <div className="text-sm font-semibold">MegaCorp</div>
+            <div className="text-xs text-muted-foreground">Official Timing Partner</div>
+           </div>
+        </div>
+        <a href="#" target="_blank" rel="noopener noreferrer">
+            <Badge>Learn More</Badge>
+        </a>
+      </div>
        <p className="mt-2 text-right text-xs text-muted-foreground">
         Powered by RallyStream
       </p>
