@@ -19,13 +19,15 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen w-full">
-        <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
+    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+      <div className="hidden border-r bg-muted/40 md:block">
+        <div className="flex h-full max-h-screen flex-col gap-2">
             <SidebarNav navItems={navItems} bottomNavItems={bottomNavItems} />
-        </aside>
-      <div className="flex flex-1 flex-col sm:pl-14">
+        </div>
+      </div>
+      <div className="flex flex-col">
         <DashboardHeader />
-        <main className="flex-1 overflow-y-auto bg-muted/40 p-4 md:gap-8 md:p-8">
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
           {children}
         </main>
       </div>
