@@ -25,7 +25,7 @@ const roles = [
     {
         name: 'Competitor',
         description: 'Manage your profile, track results, and view your history.',
-        href: '/competitors/kalle-rovanpera',
+        href: '/competitors/user-profile', // Changed from hardcoded profile
         icon: Car,
     },
     {

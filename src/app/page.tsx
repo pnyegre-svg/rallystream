@@ -4,11 +4,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Calendar,
   ChevronRight,
-  ListOrdered,
-  Newspaper,
-  Video,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -16,18 +12,9 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Icons } from '@/components/icons';
 import {
   Carousel,
@@ -46,31 +33,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-const leaderboardData = [
-  {
-    pos: 1,
-    name: 'K. Rovanperä',
-    car: 'Toyota GR Yaris Rally1',
-    time: '1:12:45.3',
-  },
-  { pos: 2, name: 'S. Ogier', car: 'Toyota GR Yaris Rally1', time: '+0:12.1' },
-  {
-    pos: 3,
-    name: 'T. Neuville',
-    car: 'Hyundai i20 N Rally1',
-    time: '+0:25.7',
-  },
-  { pos: 4, name: 'O. Tänak', car: 'Hyundai i20 N Rally1', time: '+0:45.2' },
-  { pos: 5, name: 'E. Evans', car: 'Toyota GR Yaris Rally1', time: '+1:02.0' },
-] as const;
-
-const scheduleData = [
-  { stage: 'SS1', name: 'Mountain Pass', time: '10:00', status: 'Completed' },
-  { stage: 'SS2', name: 'Forest Sprint', time: '11:30', status: 'Live' },
-  { stage: 'SS3', name: 'Lakeside', time: '14:00', status: 'Upcoming' },
-  { stage: 'SS4', name: 'Night Stage', time: '19:00', status: 'Upcoming' },
-] as const;
 
 const featuredEvents = [
   {
@@ -150,6 +112,16 @@ export default function HomePage() {
                       </span>
                     </div>
                   </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <Label htmlFor="first-name">First Name</Label>
+                      <Input id="first-name" placeholder="Max" />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="last-name">Last Name</Label>
+                      <Input id="last-name" placeholder="Power" />
+                    </div>
+                  </div>
                   <div className="grid gap-2">
                     <Label htmlFor="email">Email</Label>
                     <Input id="email" type="email" placeholder="m@example.com" />
@@ -158,7 +130,9 @@ export default function HomePage() {
                     <Label htmlFor="password">Password</Label>
                     <Input id="password" type="password" />
                   </div>
-                  <Button>Create Account</Button>
+                  <Button asChild>
+                    <Link href="/start">Create Account</Link>
+                  </Button>
                 </div>
                  <p className="px-8 text-center text-sm text-muted-foreground">
                     By clicking continue, you agree to our{' '}
